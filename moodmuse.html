@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Muse | HealthAura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --calm: #4CAF50;  /* Using primary green for calm */
+            --happy: #FFC107;  /* Using a lighter orange/yellow for happy */
+            --energetic: #FF5722; /* Using a brighter orange for energetic */
+            --background: #f0f4f8;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --light-text: #6B7280;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --success: #8BC34A;
+            --warning: #FFC107;
+            --danger: #F44336;
+        }
+
+        body.dark-mode {
+            --background: #121212;
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+            --light-text: #9CA3AF;
+            --shadow: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #toggleDark {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #toggleDark:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        nav {
+            background: #333;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        nav a i {
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .mood-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .mood-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .mood-header p {
+            color: var(--light-text);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .mood-selector {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .mood-option {
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .mood-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .mood-option.selected {
+            border-color: white;
+            box-shadow: 0 4px 10px var(--shadow);
+            transform: translateY(-3px);
+        }
+
+        .mood-option.calm {
+            background-color: var(--calm);
+            color: white;
+        }
+
+        .mood-option.happy {
+            background-color: var(--happy);
+            color: white;
+        }
+
+        .mood-option.energetic {
+            background-color: var(--energetic);
+            color: white;
+        }
+
+        .mood-option.sad {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .mood-option.anxious {
+            background-color: #607D8B;
+            color: white;
+        }
+
+        .mood-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .mood-section {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .mood-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header i {
+            font-size: 1.5rem;
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .music-player {
+            margin-top: 15px;
+        }
+
+        .playlist {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .playlist li {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .playlist li:hover {
+            background-color: rgba(76, 175, 80, 0.2);
+        }
+
+        .playlist li i {
+            color: var(--primary);
+        }
+
+        .visual-container {
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+            position: relative;
+        }
+
+        .visual-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .visual-image:hover {
+            transform: scale(1.05);
+        }
+
+        .color-therapy {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .color-box {
+            height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px var(--shadow);
+        }
+
+        .affirmation-card {
+            background-color: rgba(76, 175, 80, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-style: italic;
+            position: relative;
+        }
+
+        .affirmation-card i {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .surprise-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: rgba(76, 175, 80, 0.1);
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .surprise-box:hover {
+            background-color: rgba(76, 175, 80, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .surprise-content {
+            margin-top: 10px;
+        }
+
+        .surprise-content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .creative-tools {
+            margin-top: 15px;
+        }
+
+        .doodle-canvas {
+            width: 100%;
+            height: 200px;
+            background-color: white;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            cursor: crosshair;
+            margin-bottom: 10px;
+        }
+
+        .tool-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tool-btn {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: none;
+            background-color: var(--primary);
+            color: white;
+            cursor: pointer;
+        }
+
+        .guided-exercise {
+            margin-top: 15px;
+        }
+
+        .breathing-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: pulse 8s infinite;
+        }
+
+        .breathing-instructions {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .mood-tracker {
+            margin-top: 40px;
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .mood-chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .mood-history {
+            margin-top: 20px;
+        }
+
+        .mood-entry {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .mood-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .mood-details {
+            flex: 1;
+        }
+
+        .mood-date {
+            font-size: 0.8rem;
+            color: var(--light-text);
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: left;
+        }
+
+        .footer-column h3 {
+            margin-top: 0;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: white;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            opacity: 1;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5em;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .social-links a:hover {
+            opacity: 1;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light-text);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .mood-sections {
+                grid-template-columns: 1fr;
+            }
+            
+            .color-therapy {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav a {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            
+            .mood-option {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            
+            .color-therapy {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Mood Muse</h1>
+    <p>Your personal mood upliftment zone</p>
+    <button id="toggleDark">
+        <i class="fas fa-moon"></i>
+        <span>Dark Mode</span>
+    </button>
+</header>
+
+<nav>
+    <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="AuraCheck.html"><i class="fas fa-heartbeat"></i> Aura Check</a>
+    <a href="moodmuse.html"><i class="fas fa-smile"></i> Mood Muse</a>
+    <a href="healthbuddy.html"><i class="fas fa-robot"></i> Health Buddy</a>
+    <a href="motivational.html"><i class="fas fa-medal"></i> Motivational</a>
+    <a href="comm.html"><i class="fas fa-users"></i> Community</a>
+    <a href="profile.html"><i class="fas fa-cog"></i> Profile</a>
+</nav>
+
+<div class="container">
+    <div class="mood-header">
+        <h1>How are you feeling today?</h1>
+        <p>Select your current mood to get personalized uplifting content</p>
+    </div>
+
+    <div class="mood-selector">
+        <div class="mood-option calm" data-mood="calm">
+            <i class="fas fa-spa"></i> Calm
+        </div>
+        <div class="mood-option happy" data-mood="happy">
+            <i class="fas fa-laugh-beam"></i> Happy
+        </div>
+        <div class="mood-option energetic" data-mood="energetic">
+            <i class="fas fa-bolt"></i> Energetic
+        </div>
+        <div class="mood-option sad" data-mood="sad">
+            <i class="fas fa-sad-tear"></i> Sad
+        </div>
+        <div class="mood-option anxious" data-mood="anxious">
+            <i class="fas fa-flushed"></i> Anxious
+        </div>
+    </div>
+
+    <div class="mood-sections">
+        <!-- Music Section -->
+        <div class="mood-section">
+            <div class="section-header">
+                <i class="fas fa-music"></i>
+                <h2>Music for Your Mood</h2>
+            </div>
+            <p>Curated playlists to match or transform your mood</p>
+            
+            <div class="music-player">
+                <audio id="audioPlayer" controls style="width: 100%; margin-top: 10px;"></audio>
+                
+                <ul class="playlist" id="musicPlaylist">
+                    <!-- Playlist items will be added dynamically -->
+                </ul>
+                
+                <button id="createPlaylistBtn" style="margin-top: 10px; width: 100%; padding: 10px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-plus"></i> Create Your Feel-Good Playlist
+                </button>
+            </div>
+        </div>
+
+        <!-- Visual Uplift Section -->
+        <div class="mood-section">
+            <div class="section-header">
+                <i class="fas fa-eye"></i>
+                <h2>Visual Uplift</h2>
+            </div>
+            <p>Soothing visuals and color therapy</p>
+            
+            <div class="visual-container">
+                <img src="calming.jpeg" alt="Calming visual" class="visual-image" id="visualImage">
+            </div>
+            
+            <button id="changeVisualBtn" style="margin-top: 10px; width: 100%; padding: 8px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                <i class="fas fa-sync-alt"></i> Change Visual
+            </button>
+            
+            <h3 style="margin-top: 15px;">Color Therapy</h3>
+            <div class="color-therapy">
+                <div class="color-box" style="background-color: #4CAF50;" data-color="#4CAF50">Calm</div>
+                <div class="color-box" style="background-color: #2196F3;" data-color="#2196F3">Peaceful</div>
+                <div class="color-box" style="background-color: #FF9800;" data-color="#FF9800">Energetic</div>
+                <div class="color-box" style="background-color: #8BC34A;" data-color="#8BC34A">Fresh</div>
+                <div class="color-box" style="background-color: #FFC107;" data-color="#FFC107">Happy</div>
+                <div class="color-box" style="background-color: #607D8B;" data-color="#607D8B">Relaxed</div>
+            </div>
+        </div>
+
+        <!-- Kind Words Section -->
+        <div class="mood-section">
+            <div class="section-header">
+                <i class="fas fa-comment-dots"></i>
+                <h2>Kind Words</h2>
+            </div>
+            <p>Affirmations and positive messages</p>
+            
+            <div class="affirmation-card">
+                <i class="fas fa-sync-alt" id="refreshAffirmation"></i>
+                <p id="currentAffirmation">You are capable of amazing things. Believe in yourself!</p>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <h3>Daily Positivity Drop</h3>
+                <p id="dailyQuote">"The only way to do great work is to love what you do." - Steve Jobs</p>
+            </div>
+            
+            <button id="viewMessagesBtn" style="margin-top: 15px; width: 100%; padding: 10px; background-color: var(--secondary); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                <i class="fas fa-envelope"></i> Messages from Your Past Self
+            </button>
+        </div>
+
+        <!-- Surprise Me Section -->
+        <div class="mood-section">
+            <div class="section-header">
+                <i class="fas fa-gift"></i>
+                <h2>Surprise Me</h2>
+            </div>
+            <p>Let us surprise you with something uplifting</p>
+            
+            <div class="surprise-box" id="surpriseBox">
+                <p><i class="fas fa-random"></i> Click for a happy surprise!</p>
+                <div class="surprise-content" id="surpriseContent"></div>
+            </div>
+        </div>
+
+        <!-- Creative Calm Section -->
+        <div class="mood-section">
+            <div class="section-header">
+                <i class="fas fa-paint-brush"></i>
+                <h2>Creative Calm</h2>
+            </div>
+            <p>Express yourself creatively</p>
+            
+            <div class="creative-tools">
+                <canvas id="doodleCanvas" class="doodle-canvas"></canvas>
+                
+                <div class="tool-options">
+                    <button class="tool-btn" data-color="#000000"><i class="fas fa-pen"></i></button>
+                    <button class="tool-btn" data-color="#4CAF50"><i class="fas fa-pen"></i></button>
+                    <button class="tool-btn" data-color="#2196F3"><i class="fas fa-pen"></i></button>
+                    <button class="tool-btn" data-color="#FF9800"><i class="fas fa-pen"></i></button>
+                    <button class="tool-btn" id="clearCanvas"><i class="fas fa-trash"></i></button>
+                </div>
+                
+                <button id="saveDoodleBtn" style="width: 100%; padding: 8px; background-color: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-save"></i> Save Your Doodle
+                </button>
+            </div>
+        </div>
+
+        <!-- Guided Calm Section -->
+        <div class="mood-section">
+            <div class="section-header">
+                <i class="fas fa-spa"></i>
+                <h2>Guided Calm</h2>
+            </div>
+            <p>Quick exercises to center yourself</p>
+            
+            <div class="guided-exercise">
+                <h3>Breathing Exercise</h3>
+                <div class="breathing-circle" id="breathingCircle">
+                    Breathe
+                </div>
+                <div class="breathing-instructions">
+                    <p>Follow the circle: Inhale as it grows, exhale as it shrinks</p>
+                    <button id="startBreathingBtn" style="margin-top: 10px; padding: 8px 15px; background-color: var(--primary); color: white; border: none; border-radius: 20px; cursor: pointer;">
+                        Start 2-Minute Exercise
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mood Tracker Section -->
+    <div class="mood-tracker">
+        <div class="section-header">
+            <i class="fas fa-chart-line"></i>
+            <h2>Your Mood History</h2>
+        </div>
+        <p>Track how your mood changes over time</p>
+        
+        <div class="mood-chart-container">
+            <canvas id="moodChart"></canvas>
+        </div>
+        
+        <div class="mood-history">
+            <h3>Recent Mood Entries</h3>
+            <div id="moodEntries">
+                <!-- Mood entries will be added dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Create Playlist -->
+<div class="modal" id="playlistModal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h2>Create Your Feel-Good Playlist</h2>
+        <p>Select songs to add to your personal playlist:</p>
+        
+        <div id="songSearch" style="margin: 15px 0;">
+            <input type="text" id="songSearchInput" placeholder="Search for songs..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+            <button id="searchSongBtn" style="margin-top: 10px; padding: 8px 15px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">Search</button>
+        </div>
+        
+        <div id="searchResults" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;">
+            <!-- Search results will appear here -->
+        </div>
+        
+        <div id="selectedSongs" style="margin-bottom: 15px;">
+            <h3>Your Selected Songs</h3>
+            <ul id="selectedSongsList" style="list-style: none; margin-top: 10px;">
+                <!-- Selected songs will appear here -->
+            </ul>
+        </div>
+        
+        <button id="savePlaylistBtn" style="width: 100%; padding: 10px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">Save Playlist</button>
+    </div>
+</div>
+
+<!-- Modal for Past Self Messages -->
+<div class="modal" id="messagesModal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h2>Messages from Your Past Self</h2>
+        
+        <div style="margin: 15px 0;">
+            <textarea id="newMessageInput" placeholder="Write a message to your future self..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; min-height: 100px;"></textarea>
+            <button id="saveMessageBtn" style="margin-top: 10px; padding: 8px 15px; background-color: var(--secondary); color: white; border: none; border-radius: 8px; cursor: pointer;">Save Message</button>
+        </div>
+        
+        <div id="savedMessages" style="max-height: 300px; overflow-y: auto;">
+            <!-- Saved messages will appear here -->
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>HealthAura</h3>
+            <p>Your personal health companion for a better, healthier life.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Features</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Testimonials</a></li>
+                <li><a href="#">Blog</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2025 Healthaura. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // Main Mood Muse Script
+    document.addEventListener("DOMContentLoaded", function () {
+        // Initialize variables
+        let currentMood = null;
+        let audioPlayer = document.getElementById('audioPlayer');
+        let isBreathingExerciseRunning = false;
+        let breathingInterval;
+        let canvas = document.getElementById('doodleCanvas');
+        let ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let currentColor = '#000000';
+        let moodHistory = [];
+        
+        // Check for saved user data
+        if (localStorage.getItem('moodMuseData')) {
+            const savedData = JSON.parse(localStorage.getItem('moodMuseData'));
+            moodHistory = savedData.moodHistory || [];
+            
+            // Initialize mood chart with saved data
+            initMoodChart();
+            displayMoodHistory();
+        } else {
+            // Initialize with default data
+            moodHistory = [
+                { mood: 'happy', date: '2025-03-01', note: 'Had a great day with friends' },
+                { mood: 'calm', date: '2025-03-02', note: 'Relaxing day at home' },
+                { mood: 'anxious', date: '2025-03-03', note: 'Work stress getting to me' },
+                { mood: 'happy', date: '2025-03-04', note: 'Finished my project successfully' },
+                { mood: 'sad', date: '2025-03-05', note: 'Feeling a bit down today' }
+            ];
+            
+            localStorage.setItem('moodMuseData', JSON.stringify({ moodHistory }));
+            initMoodChart();
+            displayMoodHistory();
+        }
+        
+        // Mood selection
+        const moodOptions = document.querySelectorAll('.mood-option');
+        moodOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                moodOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                currentMood = this.getAttribute('data-mood');
+                
+                // Save mood entry
+                const today = new Date().toISOString().split('T')[0];
+                const existingEntryIndex = moodHistory.findIndex(entry => entry.date === today);
+                
+                if (existingEntryIndex >= 0) {
+                    moodHistory[existingEntryIndex].mood = currentMood;
+                } else {
+                    moodHistory.unshift({
+                        mood: currentMood,
+                        date: today,
+                        note: ''
+                    });
+                }
+                
+                // Save to localStorage
+                saveMoodData();
+                
+                // Update mood chart
+                updateMoodChart();
+                
+                // Load content based on mood
+                loadMoodContent(currentMood);
+            });
+        });
+        
+        // Load mood-specific content
+        function loadMoodContent(mood) {
+            // Music playlists based on mood
+            const playlists = {
+                calm: [
+                    { title: 'Peaceful Piano', artist: 'Spotify', source: 'audio/calm1.mp3' },
+                    { title: 'Nature Sounds', artist: 'Relaxation', source: 'audio/calm2.mp3' },
+                    { title: 'Meditation Music', artist: 'Mindfulness', source: 'audio/calm3.mp3' }
+                ],
+                happy: [
+                    { title: 'Feel Good Pop', artist: 'Spotify', source: 'audio/happy1.mp3' },
+                    { title: 'Summer Hits', artist: 'Various', source: 'audio/happy2.mp3' },
+                    { title: 'Upbeat Indie', artist: 'Indie Mix', source: 'audio/happy3.mp3' }
+                ],
+                energetic: [
+                    { title: 'Workout Mix', artist: 'Gym', source: 'audio/energy1.mp3' },
+                    { title: 'Dance Party', artist: 'Club', source: 'audio/energy2.mp3' },
+                    { title: 'Rock Anthems', artist: 'Rock', source: 'audio/energy3.mp3' }
+                ],
+                sad: [
+                    { title: 'Comforting Melodies', artist: 'Healing', source: 'audio/sad1.mp3' },
+                    { title: 'Mellow Vibes', artist: 'Chill', source: 'audio/sad2.mp3' },
+                    { title: 'Hopeful Tunes', artist: 'Encouragement', source: 'audio/sad3.mp3' }
+                ],
+                anxious: [
+                    { title: 'Calming Waves', artist: 'Nature', source: 'audio/anxious1.mp3' },
+                    { title: 'Soft Instrumentals', artist: 'Peace', source: 'audio/anxious2.mp3' },
+                    { title: 'Guided Relaxation', artist: 'Therapist', source: 'audio/anxious3.mp3' }
+                ]
+            };
+            
+            // Update music playlist
+            const playlistElement = document.getElementById('musicPlaylist');
+            playlistElement.innerHTML = '';
+            
+            playlists[mood].forEach((song, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-play"></i> ${song.title} - ${song.artist}`;
+                li.addEventListener('click', () => {
+                    audioPlayer.src = song.source;
+                    audioPlayer.play();
+                    
+                    // Highlight the playing song
+                    document.querySelectorAll('#musicPlaylist li').forEach(item => {
+                        item.style.backgroundColor = '';
+                    });
+                    li.style.backgroundColor = 'rgba(76, 175, 80, 0.3)';
+                });
+                playlistElement.appendChild(li);
+            });
+            
+            // Update visual based on mood
+            const visualKeywords = {
+                calm: 'nature,water,peaceful',
+                happy: 'happy,colorful,joy',
+                energetic: 'energy,bright,vibrant',
+                sad: 'comfort,soft,serene',
+                anxious: 'calm,minimal,simple'
+            };
+            
+            document.getElementById('visualImage').src = `https://source.unsplash.com/random/600x400?${visualKeywords[mood]}`;
+            
+            // Update affirmations based on mood
+            const affirmations = {
+                calm: [
+                    'You are at peace with yourself and the world around you.',
+                    'Your mind is clear and your heart is calm.',
+                    'You embrace the present moment with serenity.'
+                ],
+                happy: [
+                    'Joy flows through you with every breath.',
+                    'You choose happiness in every moment.',
+                    'Your positive energy inspires those around you.'
+                ],
+                energetic: [
+                    'You are full of energy and enthusiasm.',
+                    'Your vitality shines through in everything you do.',
+                    'You approach each task with vigor and excitement.'
+                ],
+                sad: [
+                    'It\'s okay to feel this way. This too shall pass.',
+                    'You are stronger than you think, and this feeling is temporary.',
+                    'Be gentle with yourself. You\'re doing the best you can.'
+                ],
+                anxious: [
+                    'You are safe in this moment. Breathe deeply and relax.',
+                    'This feeling will pass. You have overcome challenges before.',
+                    'You are in control of your thoughts and emotions.'
+                ]
+            };
+            
+            // Set a random affirmation
+            const randomAffirmation = affirmations[mood][Math.floor(Math.random() * affirmations[mood].length)];
+            document.getElementById('currentAffirmation').textContent = randomAffirmation;
+        }
+        
+        // Change visual button
+        document.getElementById('changeVisualBtn').addEventListener('click', function() {
+            if (!currentMood) return;
+            
+            const visualKeywords = {
+                calm: 'nature,water,peaceful',
+                happy: 'happy,colorful,joy',
+                energetic: 'energy,bright,vibrant',
+                sad: 'comfort,soft,serene',
+                anxious: 'calm,minimal,simple'
+            };
+            
+            document.getElementById('visualImage').src = `https://source.unsplash.com/random/600x400?${visualKeywords[currentMood]}&${Date.now()}`;
+        });
+        
+        // Color therapy
+        document.querySelectorAll('.color-box').forEach(box => {
+            box.addEventListener('click', function() {
+                const color = this.getAttribute('data-color');
+                document.body.style.backgroundColor = color;
+                
+                // Reset after 5 seconds
+                setTimeout(() => {
+                    document.body.style.backgroundColor = '';
+                }, 5000);
+            });
+        });
+        
+        // Refresh affirmation
+        document.getElementById('refreshAffirmation').addEventListener('click', function() {
+            if (!currentMood) return;
+            
+            const affirmations = {
+                calm: [
+                    'You are at peace with yourself and the world around you.',
+                    'Your mind is clear and your heart is calm.',
+                    'You embrace the present moment with serenity.'
+                ],
+                happy: [
+                    'Joy flows through you with every breath.',
+                    'You choose happiness in every moment.',
+                    'Your positive energy inspires those around you.'
+                ],
+                energetic: [
+                    'You are full of energy and enthusiasm.',
+                    'Your vitality shines through in everything you do.',
+                    'You approach each task with vigor and excitement.'
+                ],
+                sad: [
+                    'It\'s okay to feel this way. This too shall pass.',
+                    'You are stronger than you think, and this feeling is temporary.',
+                    'Be gentle with yourself. You\'re doing the best you can.'
+                ],
+                anxious: [
+                    'You are safe in this moment. Breathe deeply and relax.',
+                    'This feeling will pass. You have overcome challenges before.',
+                    'You are in control of your thoughts and emotions.'
+                ]
+            };
+            
+            const randomAffirmation = affirmations[currentMood][Math.floor(Math.random() * affirmations[currentMood].length)];
+            document.getElementById('currentAffirmation').textContent = randomAffirmation;
+        });
+        
+        // Daily quote - could be fetched from an API in a real implementation
+        const quotes = [
+            '"The only way to do great work is to love what you do." - Steve Jobs',
+            '"You are never too old to set another goal or to dream a new dream." - C.S. Lewis',
+            '"Happiness is not something ready made. It comes from your own actions." - Dalai Lama',
+            '"The present moment is filled with joy and happiness. If you are attentive, you will see it." - Thich Nhat Hanh',
+            '"You yourself, as much as anybody in the entire universe, deserve your love and affection." - Buddha'
+        ];
+        
+        document.getElementById('dailyQuote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        
+        // Surprise box
+        document.getElementById('surpriseBox').addEventListener('click', function() {
+            const surprises = [
+                { type: 'joke', content: 'Why don\'t skeletons fight each other? They don\'t have the guts!' },
+                { type: 'fact', content: 'Laughing for 15 minutes burns between 10 and 40 calories!' },
+                { type: 'gif', content: '<img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcjA4c2VwY3Z5bWJtM2N3ZzJ0a2V2d3R5NnJtZzFqZzB5eGJmZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT5LMHxhOfscxPfIfm/giphy.gif" alt="Happy dog" style="max-width:100%;">' },
+                { type: 'activity', content: 'Try this: Stand up and stretch your arms to the sky for 10 seconds. Feel the energy!' },
+                { type: 'video', content: '<iframe width="100%" height="200" src="https://www.youtube.com/embed/J---aiyznGQ?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' }
+            ];
+            
+            const surprise = surprises[Math.floor(Math.random() * surprises.length)];
+            const contentDiv = document.getElementById('surpriseContent');
+            
+            contentDiv.innerHTML = `
+                <div style="padding: 10px; background-color: rgba(76, 175, 80, 0.1); border-radius: 8px;">
+                    <p style="font-weight:500; color:var(--primary); text-transform:capitalize;">${surprise.type}:</p>
+                    <div style="margin-top:5px;">${surprise.content}</div>
+                </div>
+            `;
+        });
+        
+        // Doodle canvas
+        function initCanvas() {
+            // Set canvas size
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            // Set default drawing style
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            
+            // Drawing events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouchStart);
+            canvas.addEventListener('touchmove', handleTouchMove);
+            canvas.addEventListener('touchend', handleTouchEnd);
+        }
+        
+        function startDrawing(e) {
+            isDrawing = true;
+            draw(e);
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            ctx.strokeStyle = currentColor;
+            
+            // Get mouse position
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+        
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            const mouseEvent = new MouseEvent('mouseup', {});
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        // Tool buttons
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            if (btn.id !== 'clearCanvas') {
+                btn.addEventListener('click', function() {
+                    currentColor = this.getAttribute('data-color');
+                });
+            }
+        });
+        
+        // Clear canvas
+        document.getElementById('clearCanvas').addEventListener('click', function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+        
+        // Save doodle
+        document.getElementById('saveDoodleBtn').addEventListener('click', function() {
+            const dataUrl = canvas.toDataURL('image/png');
+            
+            // In a real app, you would save this to the server or localStorage
+            alert('Doodle saved! (In a real app, this would be saved to your profile)');
+        });
+        
+        // Breathing exercise
+        document.getElementById('startBreathingBtn').addEventListener('click', function() {
+            if (isBreathingExerciseRunning) {
+                stopBreathingExercise();
+                this.textContent = 'Start 2-Minute Exercise';
+            } else {
+                startBreathingExercise();
+                this.textContent = 'Stop Exercise';
+            }
+        });
+        
+        function startBreathingExercise() {
+            isBreathingExerciseRunning = true;
+            const circle = document.getElementById('breathingCircle');
+            let isInhale = true;
+            let size = 1;
+            
+            circle.style.animation = 'none';
+            circle.offsetHeight; // Trigger reflow
+            circle.style.animation = 'pulse 8s infinite';
+            
+            breathingInterval = setInterval(() => {
+                if (isInhale) {
+                    circle.textContent = 'Breathe In';
+                } else {
+                    circle.textContent = 'Breathe Out';
+                }
+                isInhale = !isInhale;
+            }, 8000);
+            
+            // Stop after 2 minutes (120000ms)
+            setTimeout(() => {
+                if (isBreathingExerciseRunning) {
+                    stopBreathingExercise();
+                    document.getElementById('startBreathingBtn').textContent = 'Start 2-Minute Exercise';
+                }
+            }, 120000);
+        }
+        
+        function stopBreathingExercise() {
+            isBreathingExerciseRunning = false;
+            clearInterval(breathingInterval);
+            const circle = document.getElementById('breathingCircle');
+            circle.style.animation = 'none';
+            circle.textContent = 'Breathe';
+        }
+        
+        // Mood chart
+        function initMoodChart() {
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            const moodChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: moodHistory.slice(0, 7).map(entry => entry.date),
+                    datasets: [{
+                        label: 'Mood Level',
+                        data: moodHistory.slice(0, 7).map(entry => {
+                            // Assign numerical values to moods for the chart
+                            const moodValues = {
+                                happy: 5,
+                                energetic: 4,
+                                calm: 3,
+                                sad: 2,
+                                anxious: 1
+                            };
+                            return moodValues[entry.mood] || 3;
+                        }),
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 5,
+                            ticks: {
+                                callback: function(value) {
+                                    const moodLabels = {
+                                        1: 'Anxious',
+                                        2: 'Sad',
+                                        3: 'Calm',
+                                        4: 'Energetic',
+                                        5: 'Happy'
+                                    };
+                                    return moodLabels[value] || '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateMoodChart() {
+            // In a real implementation, we would update the chart data
+            // For this demo, we'll just reinitialize it
+            initMoodChart();
+        }
+        
+        // Display mood history
+        function displayMoodHistory() {
+            const moodEntriesContainer = document.getElementById('moodEntries');
+            moodEntriesContainer.innerHTML = '';
+            
+            const moodIcons = {
+                happy: 'fa-laugh-beam',
+                calm: 'fa-smile',
+                energetic: 'fa-bolt',
+                sad: 'fa-sad-tear',
+                anxious: 'fa-flushed'
+            };
+            
+            const moodColors = {
+                happy: '#FFC107',
+                calm: '#4CAF50',
+                energetic: '#FF5722',
+                sad: '#2196F3',
+                anxious: '#607D8B'
+            };
+            
+            moodHistory.slice(0, 5).forEach(entry => {
+                const entryElement = document.createElement('div');
+                entryElement.className = 'mood-entry';
+                entryElement.innerHTML = `
+                    <div class="mood-icon" style="background-color: ${moodColors[entry.mood]}">
+                        <i class="fas ${moodIcons[entry.mood]}"></i>
+                    </div>
+                    <div class="mood-details">
+                        <div style="text-transform: capitalize; font-weight: 500;">${entry.mood}</div>
+                        <div class="mood-date">${entry.date}</div>
+                        ${entry.note ? `<div style="margin-top:5px; font-size:0.9rem;">${entry.note}</div>` : ''}
+                    </div>
+                `;
+                moodEntriesContainer.appendChild(entryElement);
+            });
+        }
+        
+        // Save mood data to localStorage
+        function saveMoodData() {
+            localStorage.setItem('moodMuseData', JSON.stringify({ moodHistory }));
+        }
+        
+        // Create playlist modal
+        const playlistModal = document.getElementById('playlistModal');
+        const createPlaylistBtn = document.getElementById('createPlaylistBtn');
+        const closePlaylistModal = playlistModal.querySelector('.close-modal');
+        
+        createPlaylistBtn.addEventListener('click', function() {
+            playlistModal.style.display = 'flex';
+        });
+        
+        closePlaylistModal.addEventListener('click', function() {
+            playlistModal.style.display = 'none';
+        });
+        
+        // Messages modal
+        const messagesModal = document.getElementById('messagesModal');
+        const viewMessagesBtn = document.getElementById('viewMessagesBtn');
+        const closeMessagesModal = messagesModal.querySelector('.close-modal');
+        
+        viewMessagesBtn.addEventListener('click', function() {
+            // Load saved messages
+            loadSavedMessages();
+            messagesModal.style.display = 'flex';
+        });
+        
+        closeMessagesModal.addEventListener('click', function() {
+            messagesModal.style.display = 'none';
+        });
+        
+        // Save new message
+        document.getElementById('saveMessageBtn').addEventListener('click', function() {
+            const messageText = document.getElementById('newMessageInput').value.trim();
+            if (messageText) {
+                const today = new Date().toISOString().split('T')[0];
+                
+                // In a real app, this would be saved to a database
+                alert(`Message saved! (In a real app, this would be saved to your profile for future viewing on ${today})`);
+                document.getElementById('newMessageInput').value = '';
+            }
+        });
+        
+        // Load saved messages (mock data for demo)
+        function loadSavedMessages() {
+            const savedMessagesDiv = document.getElementById('savedMessages');
+            savedMessagesDiv.innerHTML = `
+                <div style="padding: 10px; background-color: rgba(76, 175, 80, 0.1); border-radius: 8px; margin-bottom: 10px;">
+                    <div style="font-weight:500;">2025-03-01</div>
+                    <div style="margin-top:5px;">Remember how proud you were when you finished that project? You can do it again!</div>
+                </div>
+                <div style="padding: 10px; background-color: rgba(76, 175, 80, 0.1); border-radius: 8px; margin-bottom: 10px;">
+                    <div style="font-weight:500;">2025-03-15</div>
+                    <div style="margin-top:5px;">Don't forget to take breaks and be kind to yourself.</div>
+                </div>
+            `;
+        }
+        
+        // Search for songs (mock functionality for demo)
+        document.getElementById('searchSongBtn').addEventListener('click', function() {
+            const searchTerm = document.getElementById('songSearchInput').value.trim();
+            if (searchTerm) {
+                const searchResultsDiv = document.getElementById('searchResults');
+                
+                // Mock search results
+                searchResultsDiv.innerHTML = `
+                    <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight:500;">${searchTerm} Song 1</div>
+                            <div style="font-size:0.8rem; color:var(--light-text);">Artist 1</div>
+                        </div>
+                        <button class="add-song-btn" style="padding:5px 10px; background-color:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">Add</button>
+                    </div>
+                    <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight:500;">${searchTerm} Song 2</div>
+                            <div style="font-size:0.8rem; color:var(--light-text);">Artist 2</div>
+                        </div>
+                        <button class="add-song-btn" style="padding:5px 10px; background-color:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">Add</button>
+                    </div>
+                `;
+                
+                // Add event listeners to the add buttons
+                document.querySelectorAll('.add-song-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const songDiv = this.parentNode;
+                        const songTitle = songDiv.querySelector('div > div:first-child').textContent;
+                        const songArtist = songDiv.querySelector('div > div:last-child').textContent;
+                        
+                        const selectedSongsList = document.getElementById('selectedSongsList');
+                        const li = document.createElement('li');
+                        li.style.padding = '5px 0';
+                        li.style.display = 'flex';
+                        li.style.justifyContent = 'space-between';
+                        li.style.alignItems = 'center';
+                        li.innerHTML = `
+                            <div>
+                                <div style="font-size:0.9rem;">${songTitle}</div>
+                                <div style="font-size:0.8rem; color:var(--light-text);">${songArtist}</div>
+                            </div>
+                            <button class="remove-song-btn" style="padding:2px 5px; background-color:var(--danger); color:white; border:none; border-radius:3px; cursor:pointer; font-size:0.8rem;">Remove</button>
+                        `;
+                        
+                        selectedSongsList.appendChild(li);
+                        
+                        // Add event listener to remove button
+                        li.querySelector('.remove-song-btn').addEventListener('click', function() {
+                            li.remove();
+                        });
+                    });
+                });
+            }
+        });
+        
+        // Save playlist
+        document.getElementById('savePlaylistBtn').addEventListener('click', function() {
+            const selectedSongs = document.getElementById('selectedSongsList').children;
+            if (selectedSongs.length > 0) {
+                alert('Playlist saved! (In a real app, this would be saved to your profile)');
+                playlistModal.style.display = 'none';
+            } else {
+                alert('Please add some songs to your playlist first!');
+            }
+        });
+        
+        // Dark mode toggle
+        const toggleBtn = document.getElementById("toggleDark");
+        toggleBtn.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            
+            if (document.body.classList.contains("dark-mode")) {
+                toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+            } else {
+                toggleBtn.innerHTML = '<i class="fas fa-moon"></i> <span>Dark Mode</span>';
+            }
+            
+            // Save preference to localStorage
+            localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+        });
+        
+        // Check for saved dark mode preference
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark-mode");
+            toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+        }
+        
+        // Initialize canvas
+        initCanvas();
+    });
+</script>
+</body>
+</html>

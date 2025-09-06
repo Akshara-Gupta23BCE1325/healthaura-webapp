@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthAura : Your Personalized Wellness Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #fd79a8;
+            --text-color: #2d3436;
+            --light-text: #f5f6fa;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --heart-color: #ff3e3e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg-gradient);
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            justify-content: flex-start;
+            font-family: 'Poppins', sans-serif;
+            color: var(--light-text);
+            overflow-x: hidden;
+        }
+        .title-bar {
+            color: white;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px 25px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .title-bar h2 { font-weight: 600; font-size: 1.5rem; letter-spacing: 1px; }
+        .content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-top: 80px;
+            padding: 20px;
+            text-align: center;
+        }
+        .welcome-message {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .sub-message {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s ease-out 1s forwards;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .heart-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            z-index: 1;
+        }
+        .heart-image {
+            width: 250px;
+            height: 250px;
+            animation: beat 1.2s ease-in-out infinite, float 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 62, 62, 0.6));
+        }
+        @keyframes beat {
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .heartbeat-line {
+            position: absolute;
+            width: 400px;
+            height: 150px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            opacity: 0.7;
+        }
+        .heartbeat-path {
+            fill: none;
+            stroke: var(--heart-color);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 4s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float-particle linear infinite;
+        }
+        @keyframes float-particle {
+            to { transform: translateY(-100vh); }
+        }
+        #dashboard-btn {
+            display: none;
+            opacity: 0;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            margin: 30px 0;
+            z-index: 2;
+            backdrop-filter: blur(5px);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        #dashboard-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        .button-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: auto;
+            padding-bottom: 30px;
+        }
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg"><path d="M0,0V46.29..." fill="rgba(255,255,255,0.1)" /></svg>');
+            background-size: cover;
+            background-repeat: no-repeat;
+            z-index: 1;
+        }
+        .loading-bar {
+            width: 0%;
+            height: 4px;
+            background: var(--accent-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1001;
+            box-shadow: 0 0 10px var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        @media (max-width: 768px) {
+            .title-bar h2 { font-size: 1.2rem; }
+            .welcome-message { font-size: 1.5rem; }
+            .sub-message { font-size: 1rem; padding: 0 20px; }
+            .heart-image { width: 180px; height: 180px; }
+            .heartbeat-line { width: 300px; height: 110px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-bar"></div>
+    <div class="title-bar"><h2>HealthAura : Your Personalized Wellness Journey</h2></div>
+    <div class="content">
+        <div class="particles" id="particles"></div>
+        <h1 class="welcome-message">Welcome to Your Wellness Journey</h1>
+        <p class="sub-message">We're preparing a personalized experience just for you. Get ready to explore your health, mood, and wellness insights.</p>
+        <div class="heart-container">
+            <svg class="heartbeat-line" viewBox="0 0 400 150">
+                <path class="heartbeat-path" d="M10,80 Q30,10 50,80 T90,80 T130,60 T170,80 T210,20 T250,80 T290,90 T330,60 T370,80"/>
+            </svg>
+            <svg class="heart-image" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
+                <path fill="var(--heart-color)" d="M23.6,0c-3.1,0-5.8,2.4-7.6,5.1C14.2,2.4,11.5,0,8.4,0C3.8,0,0,3.8,0,8.4c0,4.3,3.4,7.7,10.2,13.8l5.8,5.4l5.8-5.4C28.6,16.1,32,12.7,32,8.4C32,3.8,28.2,0,23.6,0z"/>
+            </svg>
+        </div>
+    </div>
+    <div class="wave"></div>
+    <div class="button-container">
+        <button id="dashboard-btn" type="button" onclick="window.location.href='dashboard.html'">
+          Enter Dashboard
+        </button>
+      </div>
+      
+    <script>
+        window.onload = function() {
+            const loadingBar = document.querySelector('.loading-bar');
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    loadingBar.style.opacity = '0';
+                    setTimeout(() => loadingBar.style.display = 'none', 500);
+                } else {
+                    width += 2;
+                    loadingBar.style.width = width + '%';
+                }
+            }, 30);
+        };
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 10 + 5;
+                const posX = Math.random() * 100;
+                const duration = Math.random() * 15 + 10;
+                const delay = Math.random() * 5;
+                const opacity = Math.random() * 0.5 + 0.1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.bottom = `-${size}px`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = opacity;
+                particlesContainer.appendChild(particle);
+            }
+        }
+        setTimeout(function() {
+            createParticles();
+            let btn = document.getElementById("dashboard-btn");
+            btn.style.display = "block";
+            setTimeout(() => btn.style.opacity = "1", 50);
+        }, 1500);
+    </script>
+</body>
+</html>

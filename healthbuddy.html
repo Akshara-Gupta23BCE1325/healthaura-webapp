@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Buddy - Your All-in-One Health Companion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --background: #f0f4f8;
+            --text: #333;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --success: #8BC34A;
+            --warning: #FFC107;
+            --danger: #F44336;
+        }
+        body.dark-mode {
+            --background: #121212;
+            --text: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --shadow: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s ease-in-out;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #toggleDark {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #toggleDark:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        nav {
+            background: #333;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        nav a i {
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 25px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .hero-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .hero-card {
+            flex: 1;
+            min-width: 300px;
+            background: linear-gradient(135deg, var(--primary), #66BB6A);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-card h2 {
+            margin: 0 0 15px;
+            font-size: 1.8em;
+            color: white;
+        }
+
+        .hero-card p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .search-container {
+            flex: 2;
+            min-width: 300px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .search-container h3 {
+            margin-top: 0;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-bar {
+            display: flex;
+            margin-top: 15px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 30px 0 0 30px;
+            font-size: 1em;
+            outline: none;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .search-bar button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            font-size: 1.1em;
+        }
+
+        .language-selector {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-selector select {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        h2 {
+            color: var(--primary);
+            text-align: center;
+            margin: 30px 0 20px;
+            font-size: 2em;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            margin: 10px auto;
+            border-radius: 2px;
+        }
+
+        .section-intro {
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            color: var(--text);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .feature {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            cursor: pointer;
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .feature:hover::before {
+            opacity: 1;
+        }
+
+        .feature-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.5em;
+        }
+
+        .feature h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .feature p {
+            margin: 0;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .feature-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .feature-points {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--primary);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .tutorials-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .tutorial-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .tutorial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .tutorial-media {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .tutorial-media img, .tutorial-media video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .tutorial-card:hover .tutorial-media img, 
+        .tutorial-card:hover .tutorial-media video {
+            transform: scale(1.05);
+        }
+
+        .tutorial-content {
+            padding: 20px;
+        }
+
+        .tutorial-content h3 {
+            margin: 0 0 10px;
+            color: var(--primary);
+        }
+
+        .tutorial-content p {
+            margin: 0 0 15px;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .tutorial-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        .tutorial-type {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .read-more {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .health-tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .tool-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 2em;
+        }
+
+        .tool-card h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .tool-card p {
+            margin: 0;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .tool-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-button:hover {
+            background: #43A047;
+        }
+
+        .emergency-section {
+            background: rgba(244, 67, 54, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 40px 0;
+            border-left: 5px solid var(--danger);
+        }
+
+        .emergency-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .emergency-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(244, 67, 54, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--danger);
+            font-size: 1.5em;
+        }
+
+        .emergency-header h3 {
+            margin: 0;
+            color: var(--danger);
+        }
+
+        .emergency-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .emergency-item {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .emergency-item h4 {
+            margin: 0 0 10px;
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emergency-item p {
+            margin: 0;
+            font-size: 0.95em;
+        }
+
+        .emergency-button {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .emergency-button:hover {
+            background: #E53935;
+        }
+
+        .location-services {
+            margin: 40px 0;
+        }
+
+        .location-map {
+            height: 400px;
+            background: #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .location-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .location-button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .location-button:hover {
+            background: #1E88E5;
+        }
+
+        .support-section {
+            background: rgba(33, 150, 243, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 40px 0;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .support-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .support-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(33, 150, 243, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 1.5em;
+        }
+
+        .support-header h3 {
+            margin: 0;
+            color: var(--secondary);
+        }
+
+        .support-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .support-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .support-card h4 {
+            margin: 0;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .support-card p {
+            margin: 0;
+            font-size: 0.95em;
+        }
+
+        .support-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .gamification-section {
+            margin: 40px 0;
+        }
+
+        .challenge-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .challenge-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .challenge-card:hover::before {
+            opacity: 1;
+        }
+
+        .challenge-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .challenge-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 1.5em;
+        }
+
+        .challenge-header h3 {
+            margin: 0;
+            color: var(--accent);
+        }
+
+        .challenge-card p {
+            margin: 0;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            margin-top: 10px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #FFB74D);
+            transition: width 1s ease;
+            border-radius: 10px;
+        }
+
+        .challenge-button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .challenge-button:hover {
+            background: #FB8C00;
+        }
+
+        .badges-container {
+            margin: 40px 0;
+        }
+
+        .badges-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .badge {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px var(--shadow);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .badge.locked {
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .badge.unlocked {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .badge i {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .badge .badge-tooltip {
+            position: absolute;
+            bottom: -40px;
+            background: var(--card-bg);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+
+        .badge:hover .badge-tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: -35px;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            background: #43A047;
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chatbot-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.95em;
+        }
+
+        .bot-message {
+            background: rgba(76, 175, 80, 0.1);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message {
+            background: rgba(33, 150, 243, 0.1);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            outline: none;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .chatbot-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .tool-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .form-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .form-submit:hover {
+            background: #43A047;
+        }
+
+        .tool-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(76, 175, 80, 0.1);
+            display: none;
+        }
+
+        .tool-result h4 {
+            margin: 0 0 10px;
+            color: var(--primary);
+        }
+
+        .tool-result p {
+            margin: 0;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: left;
+        }
+
+        .footer-column h3 {
+            margin-top: 0;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: white;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            opacity: 1;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5em;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .social-links a:hover {
+            opacity: 1;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animation classes */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-section {
+                flex-direction: column;
+            }
+            
+            .tutorials-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chatbot-window {
+                width: 300px;
+                height: 400px;
+                right: -30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav a {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Health Buddy</h1>
+    <p>Your All-in-One Health Companion</p>
+    <button id="toggleDark">
+        <i class="fas fa-moon"></i>
+        <span>Dark Mode</span>
+    </button>
+</header>
+
+<nav>
+    <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="#tutorials"><i class="fas fa-book"></i> Tutorials</a>
+    <a href="#tools"><i class="fas fa-tools"></i> Health Tools</a>
+    <a href="#emergency"><i class="fas fa-first-aid"></i> First Aid</a>
+    <a href="#location"><i class="fas fa-map-marker-alt"></i> Nearby Help</a>
+    <a href="#support"><i class="fas fa-hands-helping"></i> Support</a>
+    <a href="#gamification"><i class="fas fa-gamepad"></i> Challenges</a>
+</nav>
+
+<div class="container">
+    <div class="hero-section">
+        <div class="hero-card">
+            <h2>Your Health Journey Starts Here</h2>
+            <p>Access reliable health information, tools, and support whenever you need it.</p>
+        </div>
+        <div class="search-container">
+            <h3><i class="fas fa-search"></i> Find Health Information</h3>
+            <div class="search-bar">
+                <input type="text" id="healthSearch" placeholder="Search for symptoms, conditions, or treatments...">
+                <button id="searchButton"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="language-selector">
+                <i class="fas fa-language"></i>
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="tutorials">Health & Wellness Tutorials</h2>
+    <div class="section-intro">
+        Easy-to-follow guides for common health issues and emergencies. Learn through text, images, and videos.
+    </div>
+
+    <div class="tutorials-container">
+        <div class="tutorial-card">
+            <div class="tutorial-media">
+                <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="CPR Tutorial">
+            </div>
+            <div class="tutorial-content">
+                <h3>How to Perform CPR</h3>
+                <p>Step-by-step guide to performing CPR on adults, children, and infants in emergency situations.</p>
+                <div class="tutorial-meta">
+                    <span class="tutorial-type"><i class="fas fa-video"></i> Video</span>
+                    <span><i class="fas fa-clock"></i> 5 min</span>
+                </div>
+                <a href="#" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="tutorial-card">
+            <div class="tutorial-media">
+                <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="First Aid Basics">
+            </div>
+            <div class="tutorial-content">
+                <h3>First Aid Basics</h3>
+                <p>Essential first aid techniques for cuts, burns, sprains, and other common injuries.</p>
+                <div class="tutorial-meta">
+                    <span class="tutorial-type"><i class="fas fa-images"></i> Pictorial</span>
+                    <span><i class="fas fa-clock"></i> 10 min</span>
+                </div>
+                <a href="#" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="tutorial-card">
+            <div class="tutorial-media">
+                <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Healthy Eating">
+            </div>
+            <div class="tutorial-content">
+                <h3>Healthy Eating Guide</h3>
+                <p>Learn how to build balanced meals and make healthier food choices for your lifestyle.</p>
+                <div class="tutorial-meta">
+                    <span class="tutorial-type"><i class="fas fa-file-alt"></i> Article</span>
+                    <span><i class="fas fa-clock"></i> 8 min</span>
+                </div>
+                <a href="#" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="tools">Health Tools</h2>
+    <div class="section-intro">
+        Quick access to essential health calculators and trackers to monitor your wellness.
+    </div>
+
+    <div class="health-tools">
+        <div class="tool-card">
+            <div class="tool-icon">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <h3>BMI Calculator</h3>
+            <p>Calculate your Body Mass Index and get personalized health recommendations.</p>
+            <button class="tool-button" onclick="openToolModal('bmi')">
+                <i class="fas fa-arrow-right"></i> Calculate
+            </button>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h3>Symptom Checker</h3>
+            <p>Check your symptoms and get possible conditions and next steps.</p>
+            <button class="tool-button" onclick="openToolModal('symptom')">
+                <i class="fas fa-arrow-right"></i> Check Symptoms
+            </button>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-icon">
+                <i class="fas fa-water"></i>
+            </div>
+            <h3>Hydration Tracker</h3>
+            <p>Track your daily water intake and get reminders to stay hydrated.</p>
+            <button class="tool-button" onclick="openToolModal('hydration')">
+                <i class="fas fa-arrow-right"></i> Track Water
+            </button>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-icon">
+                <i class="fas fa-walking"></i>
+            </div>
+            <h3>Activity Tracker</h3>
+            <p>Log your daily activities and monitor your fitness progress.</p>
+            <button class="tool-button" onclick="openToolModal('activity')">
+                <i class="fas fa-arrow-right"></i> Track Activity
+            </button>
+        </div>
+    </div>
+
+    <h2 id="emergency">Emergency First Aid</h2>
+    <div class="section-intro">
+        Quick guides for common emergencies. Remember to call local emergency services in serious situations.
+    </div>
+
+    <div class="emergency-section">
+        <div class="emergency-header">
+            <div class="emergency-icon">
+                <i class="fas fa-first-aid"></i>
+            </div>
+            <h3>Emergency Procedures</h3>
+        </div>
+        <div class="emergency-content">
+            <div class="emergency-item">
+                <h4><i class="fas fa-burn"></i> Burns</h4>
+                <p>Cool the burn under cool running water for 10-15 minutes. Cover with a clean cloth.</p>
+            </div>
+            <div class="emergency-item">
+                <h4><i class="fas fa-cut"></i> Severe Bleeding</h4>
+                <p>Apply direct pressure to the wound with a clean cloth until bleeding stops.</p>
+            </div>
+            <div class="emergency-item">
+                <h4><i class="fas fa-allergies"></i> Allergic Reaction</h4>
+                <p>Use an epinephrine auto-injector if available and call emergency services immediately.</p>
+            </div>
+            <div class="emergency-item">
+                <h4><i class="fas fa-head-side-virus"></i> Head Injury</h4>
+                <p>Keep the person still and call for medical help if they're unconscious or confused.</p>
+            </div>
+        </div>
+        <button class="emergency-button" onclick="openToolModal('emergency')">
+            <i class="fas fa-book-medical"></i> View All Emergency Guides
+        </button>
+    </div>
+
+    <h2 id="location">Nearby Health Services</h2>
+    <div class="section-intro">
+        Find hospitals, pharmacies, and emergency contacts near your location.
+    </div>
+
+    <div class="location-services">
+        <div class="location-map" id="map">
+            <!-- Map will be loaded here -->
+        </div>
+        <div class="location-controls">
+            <button class="location-button" id="findHospitals">
+                <i class="fas fa-hospital"></i> Find Hospitals
+            </button>
+            <button class="location-button" id="findPharmacies">
+                <i class="fas fa-prescription-bottle-alt"></i> Find Pharmacies
+            </button>
+            <button class="location-button" id="emergencyContacts">
+                <i class="fas fa-phone-alt"></i> Emergency Contacts
+            </button>
+        </div>
+    </div>
+
+    <h2 id="support">Health Support Services</h2>
+    <div class="section-intro">
+        Connect with healthcare professionals and mental health support when you need it.
+    </div>
+
+    <div class="support-section">
+        <div class="support-header">
+            <div class="support-icon">
+                <i class="fas fa-hands-helping"></i>
+            </div>
+            <h3>Support & Consultation</h3>
+        </div>
+        <div class="support-grid">
+            <div class="support-card">
+                <h4><i class="fas fa-user-md"></i> Online Doctors</h4>
+                <p>Connect with licensed physicians for virtual consultations and medical advice.</p>
+                <a href="#" class="support-link">Find a Doctor <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="support-card">
+                <h4><i class="fas fa-brain"></i> Mental Health</h4>
+                <p>Access therapists and counselors for mental health support and counseling.</p>
+                <a href="#" class="support-link">Get Support <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="support-card">
+                <h4><i class="fas fa-phone-alt"></i> Hotlines</h4>
+                <p>Immediate help for mental health crises, domestic violence, and substance abuse.</p>
+                <a href="#" class="support-link">View Numbers <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="support-card">
+                <h4><i class="fas fa-users"></i> Support Groups</h4>
+                <p>Join communities for various health conditions and wellness goals.</p>
+                <a href="#" class="support-link">Browse Groups <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="gamification">Health Challenges & Badges</h2>
+    <div class="section-intro">
+        Complete challenges, earn badges, and stay motivated on your health journey.
+    </div>
+
+    <div class="gamification-section">
+        <div class="challenge-container">
+            <div class="challenge-card">
+                <div class="challenge-header">
+                    <div class="challenge-icon">
+                        <i class="fas fa-walking"></i>
+                    </div>
+                    <h3>10K Steps Challenge</h3>
+                </div>
+                <p>Walk 10,000 steps daily for 7 days to complete this challenge.</p>
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span>3/7 days</span>
+                        <span>+50 XP</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 42%;"></div>
+                    </div>
+                </div>
+                <button class="challenge-button">
+                    <i class="fas fa-trophy"></i> Join Challenge
+                </button>
+            </div>
+
+            <div class="challenge-card">
+                <div class="challenge-header">
+                    <div class="challenge-icon">
+                        <i class="fas fa-glass-whiskey"></i>
+                    </div>
+                    <h3>Hydration Hero</h3>
+                </div>
+                <p>Drink 8 glasses of water daily for 5 days to complete this challenge.</p>
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span>1/5 days</span>
+                        <span>+30 XP</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 20%;"></div>
+                    </div>
+                </div>
+                <button class="challenge-button">
+                    <i class="fas fa-trophy"></i> Join Challenge
+                </button>
+            </div>
+
+            <div class="challenge-card">
+                <div class="challenge-header">
+                    <div class="challenge-icon">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h3>Sleep Well Challenge</h3>
+                </div>
+                <p>Get 7+ hours of sleep for 5 nights to complete this challenge.</p>
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span>2/5 nights</span>
+                        <span>+40 XP</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;"></div>
+                    </div>
+                </div>
+                <button class="challenge-button">
+                    <i class="fas fa-trophy"></i> Join Challenge
+                </button>
+            </div>
+        </div>
+
+        <div class="badges-container">
+            <h3><i class="fas fa-award"></i> Your Badges</h3>
+            <div class="badges-grid" id="badgesGrid">
+                <!-- Badges will be added here dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tool Modals -->
+<div class="modal" id="bmiModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>BMI Calculator</h3>
+            <button class="modal-close" onclick="closeModal('bmiModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="tool-form">
+                <div class="form-group">
+                    <label for="bmiHeight">Height (cm)</label>
+                    <input type="number" id="bmiHeight" placeholder="Enter your height">
+                </div>
+                <div class="form-group">
+                    <label for="bmiWeight">Weight (kg)</label>
+                    <input type="number" id="bmiWeight" placeholder="Enter your weight">
+                </div>
+                <button class="form-submit" onclick="calculateBMI()">Calculate BMI</button>
+            </div>
+            <div class="tool-result" id="bmiResult">
+                <h4>Your BMI Result</h4>
+                <p id="bmiValue"></p>
+                <p id="bmiCategory"></p>
+                <p id="bmiRecommendation"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="symptomModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Symptom Checker</h3>
+            <button class="modal-close" onclick="closeModal('symptomModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="tool-form">
+                <div class="form-group">
+                    <label for="symptomInput">Enter your symptoms</label>
+                    <input type="text" id="symptomInput" placeholder="e.g. headache, fever, cough">
+                </div>
+                <div class="form-group">
+                    <label for="symptomDuration">Duration</label>
+                    <select id="symptomDuration">
+                        <option value="">Select duration</option>
+                        <option value="1">Less than 24 hours</option>
+                        <option value="2">1-3 days</option>
+                        <option value="3">3-7 days</option>
+                        <option value="4">More than 1 week</option>
+                    </select>
+                </div>
+                <button class="form-submit" onclick="checkSymptoms()">Check Symptoms</button>
+            </div>
+            <div class="tool-result" id="symptomResult">
+                <h4>Symptom Analysis</h4>
+                <p id="symptomAnalysis"></p>
+                <p id="symptomAction"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="hydrationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Hydration Tracker</h3>
+            <button class="modal-close" onclick="closeModal('hydrationModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="tool-form">
+                <div class="form-group">
+                    <label for="hydrationGoal">Daily Water Goal (glasses)</label>
+                    <input type="number" id="hydrationGoal" value="8" min="1" max="20">
+                </div>
+                <div class="form-group">
+                    <label for="hydrationConsumed">Glasses Consumed Today</label>
+                    <input type="number" id="hydrationConsumed" value="0" min="0" max="20">
+                </div>
+                <button class="form-submit" onclick="updateHydration()">Update Tracker</button>
+            </div>
+            <div class="tool-result" id="hydrationResult">
+                <h4>Hydration Progress</h4>
+                <p id="hydrationProgress"></p>
+                <div class="progress-bar" style="margin-top: 10px;">
+                    <div class="progress-fill" id="hydrationFill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="activityModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Activity Tracker</h3>
+            <button class="modal-close" onclick="closeModal('activityModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="tool-form">
+                <div class="form-group">
+                    <label for="activityType">Activity Type</label>
+                    <select id="activityType">
+                        <option value="walking">Walking</option>
+                        <option value="running">Running</option>
+                        <option value="cycling">Cycling</option>
+                        <option value="swimming">Swimming</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="activityDuration">Duration (minutes)</label>
+                    <input type="number" id="activityDuration" placeholder="Enter duration">
+                </div>
+                <div class="form-group">
+                    <label for="activitySteps">Steps (if applicable)</label>
+                    <input type="number" id="activitySteps" placeholder="Enter steps">
+                </div>
+                <button class="form-submit" onclick="logActivity()">Log Activity</button>
+            </div>
+            <div class="tool-result" id="activityResult">
+                <h4>Activity Summary</h4>
+                <p id="activitySummary"></p>
+                <p id="activityCalories"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="emergencyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Emergency Guides</h3>
+            <button class="modal-close" onclick="closeModal('emergencyModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="emergency-content">
+                <div class="emergency-item">
+                    <h4><i class="fas fa-heartbeat"></i> Heart Attack</h4>
+                    <p>Symptoms: Chest pain, shortness of breath, nausea.</p>
+                    <p>Action: Call emergency services immediately. Chew aspirin if available.</p>
+                </div>
+                <div class="emergency-item">
+                    <h4><i class="fas fa-lungs"></i> Choking</h4>
+                    <p>Perform abdominal thrusts (Heimlich maneuver) until object is expelled.</p>
+                </div>
+                <div class="emergency-item">
+                    <h4><i class="fas fa-bolt"></i> Stroke (FAST)</h4>
+                    <p>Face drooping, Arm weakness, Speech difficulty - Time to call emergency.</p>
+                </div>
+                <div class="emergency-item">
+                    <h4><i class="fas fa-burn"></i> Severe Burns</h4>
+                    <p>Cool with water, cover with clean cloth, don't break blisters.</p>
+                </div>
+                <div class="emergency-item">
+                    <h4><i class="fas fa-bone"></i> Broken Bone</h4>
+                    <p>Immobilize the area, apply ice, and seek medical attention.</p>
+                </div>
+                <div class="emergency-item">
+                    <h4><i class="fas fa-allergies"></i> Anaphylaxis</h4>
+                    <p>Use epinephrine auto-injector if available and call emergency services.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="chatbot-container">
+    <button class="chatbot-button" id="chatbotToggle">
+        <i class="fas fa-robot"></i>
+    </button>
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <h3>Health Buddy Assistant</h3>
+            <button class="chatbot-close" id="chatbotClose">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot-message">
+                Hello! I'm your Health Buddy assistant. How can I help you with your health today?
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your message...">
+            <button id="chatbotSend"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Health Buddy</h3>
+            <p>Your personal health companion for a better, healthier life.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#tutorials">Tutorials</a></li>
+                <li><a href="#tools">Health Tools</a></li>
+                <li><a href="#emergency">First Aid</a></li>
+                <li><a href="#support">Support</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2025 HealthAura. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // Main Health Buddy Script
+    document.addEventListener("DOMContentLoaded", function () {
+        // Dark mode toggle
+        const toggleBtn = document.getElementById("toggleDark");
+        toggleBtn.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            
+            if (document.body.classList.contains("dark-mode")) {
+                toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+            } else {
+                toggleBtn.innerHTML = '<i class="fas fa-moon"></i> <span>Dark Mode</span>';
+            }
+            
+            // Save preference to localStorage
+            localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+        });
+
+        // Check for saved dark mode preference
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark-mode");
+            toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+        }
+
+        // Initialize badges
+        const badges = [
+            { id: 1, name: "First Steps", icon: "fa-walking", description: "Take your first 1,000 steps", unlocked: true },
+            { id: 2, name: "Hydration Hero", icon: "fa-tint", description: "Drink 8 glasses of water in a day", unlocked: false },
+            { id: 3, name: "Sleep Master", icon: "fa-moon", description: "Get 8 hours of sleep", unlocked: false },
+            { id: 4, name: "Activity Starter", icon: "fa-running", description: "Complete your first activity", unlocked: true },
+            { id: 5, name: "Health Explorer", icon: "fa-compass", description: "Explore 5 health tools", unlocked: true },
+            { id: 6, name: "First Aid Pro", icon: "fa-first-aid", description: "Complete all first aid tutorials", unlocked: false },
+            { id: 7, name: "Week Warrior", icon: "fa-medal", description: "7-day activity streak", unlocked: false },
+            { id: 8, name: "Health Guru", icon: "fa-star", description: "Earn 5 badges", unlocked: false }
+        ];
+
+        // Display badges
+        function displayBadges() {
+            const badgesGrid = document.getElementById("badgesGrid");
+            badgesGrid.innerHTML = "";
+            
+            badges.forEach(badge => {
+                const badgeElement = document.createElement("div");
+                badgeElement.className = `badge ${badge.unlocked ? "unlocked" : "locked"}`;
+                badgeElement.innerHTML = `
+                    <i class="fas ${badge.icon}"></i>
+                    <div class="badge-tooltip">${badge.description}</div>
+                `;
+                
+                if (badge.unlocked) {
+                    badgeElement.innerHTML += `<span style="font-size:0.6em">${badge.name}</span>`;
+                } else {
+                    badgeElement.innerHTML += `<i class="fas fa-lock" style="font-size:0.8em"></i>`;
+                }
+                
+                badgesGrid.appendChild(badgeElement);
+            });
+        }
+
+        // Initialize badges display
+        displayBadges();
+
+        // Chatbot functionality
+        const chatbotToggle = document.getElementById("chatbotToggle");
+        const chatbotWindow = document.getElementById("chatbotWindow");
+        const chatbotClose = document.getElementById("chatbotClose");
+        const chatbotMessages = document.getElementById("chatbotMessages");
+        const chatbotInput = document.getElementById("chatbotInput");
+        const chatbotSend = document.getElementById("chatbotSend");
+
+        chatbotToggle.addEventListener("click", () => {
+            chatbotWindow.style.display = chatbotWindow.style.display === "flex" ? "none" : "flex";
+        });
+
+        chatbotClose.addEventListener("click", () => {
+            chatbotWindow.style.display = "none";
+        });
+
+        function addBotMessage(message) {
+            const messageElement = document.createElement("div");
+            messageElement.className = "message bot-message";
+            messageElement.textContent = message;
+            chatbotMessages.appendChild(messageElement);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        function addUserMessage(message) {
+            const messageElement = document.createElement("div");
+            messageElement.className = "message user-message";
+            messageElement.textContent = message;
+            chatbotMessages.appendChild(messageElement);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        function handleUserInput() {
+            const message = chatbotInput.value.trim();
+            if (message) {
+                addUserMessage(message);
+                chatbotInput.value = "";
+                
+                // Simple chatbot responses with some ML-like behavior
+                setTimeout(() => {
+                    const lowerMessage = message.toLowerCase();
+                    
+                    if (lowerMessage.includes("hello") || lowerMessage.includes("hi")) {
+                        addBotMessage("Hello there! How can I assist you with your health today?");
+                    } 
+                    else if (lowerMessage.includes("symptom") || lowerMessage.includes("not feeling well")) {
+                        addBotMessage("I can help you check symptoms. Try our Symptom Checker tool or describe how you're feeling.");
+                    }
+                    else if (lowerMessage.includes("emergency") || lowerMessage.includes("help")) {
+                        addBotMessage("If this is a medical emergency, please call your local emergency number immediately. For non-emergency advice, I can help.");
+                    }
+                    else if (lowerMessage.includes("bmi") || lowerMessage.includes("weight")) {
+                        addBotMessage("You can calculate your BMI using our BMI Calculator tool. Would you like me to open it for you?");
+                    }
+                    else if (lowerMessage.includes("doctor") || lowerMessage.includes("appointment")) {
+                        addBotMessage("You can find online doctors in our Support section. Would you like me to direct you there?");
+                    }
+                    else if (lowerMessage.includes("thank")) {
+                        addBotMessage("You're welcome! Let me know if you need anything else regarding your health.");
+                    } 
+                    else {
+                        // Simulate ML understanding with keyword matching
+                        const healthKeywords = ["headache", "fever", "pain", "cough", "cold", "nausea"];
+                        const matchedKeywords = healthKeywords.filter(keyword => lowerMessage.includes(keyword));
+                        
+                        if (matchedKeywords.length > 0) {
+                            addBotMessage(`I notice you mentioned ${matchedKeywords.join(" and ")}. For specific symptoms, our Symptom Checker tool might help. Would you like to try it?`);
+                        } else {
+                            addBotMessage("I'm here to help with your health and wellness. You can ask about symptoms, BMI, finding doctors, or emergency procedures.");
+                        }
+                    }
+                }, 500);
+            }
+        }
+
+        chatbotSend.addEventListener("click", handleUserInput);
+        chatbotInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                handleUserInput();
+            }
+        });
+
+        // Modal functions
+        function openToolModal(tool) {
+            document.getElementById(`${tool}Modal`).style.display = "flex";
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener("click", (e) => {
+            if (e.target.classList.contains("modal")) {
+                e.target.style.display = "none";
+            }
+        });
+
+        // BMI Calculator
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById("bmiHeight").value) / 100; // convert to meters
+            const weight = parseFloat(document.getElementById("bmiWeight").value);
+            
+            if (height && weight) {
+                const bmi = (weight / (height * height)).toFixed(1);
+                let category, recommendation;
+                
+                if (bmi < 18.5) {
+                    category = "Underweight";
+                    recommendation = "Consider consulting a nutritionist to develop a healthy weight gain plan.";
+                } else if (bmi < 25) {
+                    category = "Normal weight";
+                    recommendation = "Maintain your healthy lifestyle with balanced diet and regular exercise.";
+                } else if (bmi < 30) {
+                    category = "Overweight";
+                    recommendation = "Consider increasing physical activity and making healthier food choices.";
+                } else {
+                    category = "Obese";
+                    recommendation = "Consult with a healthcare provider for personalized weight management advice.";
+                }
+                
+                document.getElementById("bmiValue").textContent = `Your BMI: ${bmi}`;
+                document.getElementById("bmiCategory").textContent = `Category: ${category}`;
+                document.getElementById("bmiRecommendation").textContent = recommendation;
+                document.getElementById("bmiResult").style.display = "block";
+                
+                // Save to local storage (simulating database)
+                localStorage.setItem("lastBMI", bmi);
+            } else {
+                alert("Please enter valid height and weight.");
+            }
+        }
+
+        // Symptom Checker (simplified)
+        function checkSymptoms() {
+            const symptoms = document.getElementById("symptomInput").value.toLowerCase();
+            const duration = document.getElementById("symptomDuration").value;
+            
+            if (symptoms && duration) {
+                let analysis, action;
+                
+                // Simulate ML analysis with keyword matching
+                if (symptoms.includes("fever") && symptoms.includes("cough")) {
+                    analysis = "Possible respiratory infection (cold, flu, or COVID-19).";
+                    action = "Rest, drink fluids, and monitor symptoms. Seek medical advice if symptoms worsen or persist beyond 3 days.";
+                } 
+                else if (symptoms.includes("headache") && symptoms.includes("nausea")) {
+                    analysis = "Possible migraine or tension headache.";
+                    action = "Rest in a quiet, dark room. Consider over-the-counter pain relief. Consult doctor if severe or recurrent.";
+                }
+                else if (symptoms.includes("chest") && symptoms.includes("pain")) {
+                    analysis = "Chest pain can be serious.";
+                    action = "Seek immediate medical attention if pain is severe, radiates to arm/jaw, or accompanied by shortness of breath.";
+                }
+                else {
+                    analysis = "General symptoms detected.";
+                    action = "Monitor your symptoms. Rest and drink fluids. Consult a healthcare provider if symptoms persist or worsen.";
+                }
+                
+                document.getElementById("symptomAnalysis").textContent = analysis;
+                document.getElementById("symptomAction").textContent = action;
+                document.getElementById("symptomResult").style.display = "block";
+            } else {
+                alert("Please describe your symptoms and select duration.");
+            }
+        }
+
+        // Hydration Tracker
+        function updateHydration() {
+            const goal = parseInt(document.getElementById("hydrationGoal").value);
+            const consumed = parseInt(document.getElementById("hydrationConsumed").value);
+            
+            if (!isNaN(goal) && !isNaN(consumed)) {
+                const percent = Math.min(100, Math.round((consumed / goal) * 100));
+                
+                document.getElementById("hydrationProgress").textContent = 
+                    `You've had ${consumed} of ${goal} glasses (${percent}% of your goal)`;
+                document.getElementById("hydrationFill").style.width = `${percent}%`;
+                document.getElementById("hydrationResult").style.display = "block";
+                
+                // Save to local storage
+                localStorage.setItem("hydrationGoal", goal);
+                localStorage.setItem("hydrationConsumed", consumed);
+                
+                // Check for badge
+                if (consumed >= 8 && !badges[1].unlocked) {
+                    badges[1].unlocked = true;
+                    displayBadges();
+                    showNotification("Congratulations! You've earned the Hydration Hero badge!");
+                }
+            } else {
+                alert("Please enter valid numbers.");
+            }
+        }
+
+        // Load saved hydration data
+        if (localStorage.getItem("hydrationGoal")) {
+            document.getElementById("hydrationGoal").value = localStorage.getItem("hydrationGoal");
+        }
+        if (localStorage.getItem("hydrationConsumed")) {
+            document.getElementById("hydrationConsumed").value = localStorage.getItem("hydrationConsumed");
+        }
+
+        // Activity Tracker
+        function logActivity() {
+            const type = document.getElementById("activityType").value;
+            const duration = parseInt(document.getElementById("activityDuration").value);
+            const steps = parseInt(document.getElementById("activitySteps").value) || 0;
+            
+            if (type && !isNaN(duration) && duration > 0) {
+                // Simulate calorie calculation
+                const calories = Math.round(duration * (type === "walking" ? 5 : type === "running" ? 10 : 7));
+                
+                document.getElementById("activitySummary").textContent = 
+                    `Logged: ${type} for ${duration} minutes${steps ? ` and ${steps} steps` : ''}`;
+                document.getElementById("activityCalories").textContent = 
+                    `Estimated calories burned: ${calories}`;
+                document.getElementById("activityResult").style.display = "block";
+                
+                // Save to local storage
+                const activities = JSON.parse(localStorage.getItem("activities") || []);
+                activities.push({ type, duration, steps, calories, date: new Date().toISOString() });
+                localStorage.setItem("activities", JSON.stringify(activities));
+                
+                // Check for badge
+                if (!badges[3].unlocked) {
+                    badges[3].unlocked = true;
+                    displayBadges();
+                    showNotification("Congratulations! You've earned the Activity Starter badge!");
+                }
+            } else {
+                alert("Please enter valid activity details.");
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement("div");
+            notification.style.position = "fixed";
+            notification.style.bottom = "20px";
+            notification.style.left = "50%";
+            notification.style.transform = "translateX(-50%)";
+            notification.style.backgroundColor = "var(--primary)";
+            notification.style.color = "white";
+            notification.style.padding = "15px 25px";
+            notification.style.borderRadius = "30px";
+            notification.style.boxShadow = "0 4px 15px rgba(0, 0, 0, 0.2)";
+            notification.style.zIndex = "1000";
+            notification.style.animation = "fadeIn 0.3s";
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = "fadeOut 0.3s";
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize Map (using Leaflet.js - you'll need to include the library)
+        function initMap() {
+            // This is a placeholder - in a real app, you would use Leaflet or Google Maps API
+            const mapElement = document.getElementById("map");
+            mapElement.innerHTML = `
+                <div style="width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:#eee;">
+                    <div style="text-align:center;">
+                        <i class="fas fa-map-marker-alt" style="font-size:3em;color:var(--primary);"></i>
+                        
+                        
+                    </div>
+                </div>
+            `;
+            
+            // Simulate finding nearby locations
+            document.getElementById("findHospitals").addEventListener("click", () => {
+                showNotification("Finding nearby hospitals...");
+            });
+            
+            document.getElementById("findPharmacies").addEventListener("click", () => {
+                showNotification("Finding nearby pharmacies...");
+            });
+            
+            document.getElementById("emergencyContacts").addEventListener("click", () => {
+                openToolModal("emergency");
+            });
+        }
+
+        // Initialize map
+        initMap();
+
+        // Search functionality
+        document.getElementById("searchButton").addEventListener("click", performSearch);
+        document.getElementById("healthSearch").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") performSearch();
+        });
+
+        function performSearch() {
+            const query = document.getElementById("healthSearch").value.trim();
+            if (query) {
+                showNotification(`Searching for: ${query}...`);
+                // In a real app, this would call an API or search a database
+            }
+        }
+
+        // Language selector
+        document.getElementById("languageSelect").addEventListener("change", (e) => {
+            showNotification(`Language changed to ${e.target.options[e.target.selectedIndex].text}`);
+            // In a real app, this would trigger translation
+        });
+
+        // Add pulse animation to unlocked badges
+        setTimeout(() => {
+            document.querySelectorAll(".badge.unlocked").forEach(badge => {
+                badge.classList.add("pulse");
+            });
+        }, 1000);
+    });
+</script>
+
+<!-- For a production app, you would include these libraries:
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+-->
+
+</body>
+</html>

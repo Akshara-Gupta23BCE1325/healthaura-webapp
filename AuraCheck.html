@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Check : Your Personalized Overall Health Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --background: #f0f4f8;
+            --text: #333;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --success: #8BC34A;
+            --warning: #FFC107;
+            --danger: #F44336;
+        }
+        body.dark-mode {
+            --background: #121212;
+            --text: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --shadow: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease-in-out;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #toggleDark {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #toggleDark:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation Styles */
+        nav {
+            background: #333;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        nav a i {
+            font-size: 1.1em;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 30px 20px;
+            background: url('https://images.unsplash.com/photo-1579547945413-497e1b99dac0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.85);
+            z-index: 0;
+        }
+
+        body.dark-mode .main-content::before {
+            background-color: rgba(30, 30, 30, 0.85);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .page-header h2 {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            font-weight: 400;
+        }
+
+        .section-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px var(--shadow);
+            padding: 25px;
+            width: 100%;
+        }
+
+        form {
+            width: 100%;
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+        }
+
+        legend {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent);
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(76, 175, 80, 0.05);
+        }
+
+        tr:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            margin-right: 8px;
+            accent-color: var(--primary);
+        }
+
+        input[type="range"] {
+            width: 80%;
+            height: 8px;
+            border-radius: 5px;
+            accent-color: var(--primary);
+            margin-right: 10px;
+        }
+
+        input[type="number"],
+        input[type="date"],
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        input[type="submit"] {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        input[type="submit"]:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-value {
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .emoji-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .emoji-option {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .emoji-option:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .emoji-option input[type="radio"] {
+            display: none;
+        }
+
+        .emoji-option label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .emoji-option input[type="radio"]:checked + label {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* Results section */
+        .health-score {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 auto 15px;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .health-metrics {
+            margin-top: 20px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-label {
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .recommendations {
+            margin-top: 30px;
+        }
+
+        .recommendation {
+            background: rgba(76, 175, 80, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .recommendation i {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin-top: 3px;
+        }
+
+        /* Chatbot styles */
+        .chatbot-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chatbot-header i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            max-height: 350px;
+            background: var(--card-bg);
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background: rgba(76, 175, 80, 0.1);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--text);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            margin-left: auto;
+        }
+
+        .chatbot-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px;
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+
+        .chatbot-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chatbot-input button:hover {
+            background: var(--secondary);
+        }
+
+        /* Gamification styles */
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .badge {
+            background: var(--card-bg);
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .badge i {
+            font-size: 1.8rem;
+            color: #aaa;
+        }
+
+        .badge.unlocked {
+            border-color: var(--accent);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .badge.unlocked i {
+            color: var(--accent);
+        }
+
+        .badge .badge-tooltip {
+            position: absolute;
+            bottom: -40px;
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+
+        .badge:hover .badge-tooltip {
+            opacity: 1;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Footer Styles */
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: left;
+        }
+
+        .footer-column h3 {
+            margin-top: 0;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: white;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            opacity: 1;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5em;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .social-links a:hover {
+            opacity: 1;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.1rem;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .emoji-options {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .section-container {
+                padding: 15px;
+            }
+            
+            nav a {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>HealthAura</h1>
+    <button id="toggleDark">
+        <i class="fas fa-moon"></i>
+        <span>Dark Mode</span>
+    </button>
+</header>
+
+<nav>
+    <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="AuraCheck.html"><i class="fas fa-heartbeat"></i> Aura Check</a>
+    <a href="moodmuse.html"><i class="fas fa-smile"></i> Mood Muse</a>
+    <a href="healthbuddy.html"><i class="fas fa-robot"></i> Health Buddy</a>
+    <a href="motivational.html"><i class="fas fa-medal"></i> Motivational</a>
+    <a href="comm.html"><i class="fas fa-users"></i> Community</a>
+    <a href="profile.html"><i class="fas fa-cog"></i> Profile</a>
+</nav>
+
+<div class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1>Aura Check: Your Personalized Overall Health Analyzer</h1>
+            <h2>Track your wellness journey and unlock your health potential</h2>
+        </div>
+
+        <!-- Health Form Section -->
+        <div class="section-container fade-in">
+            <form id="healthForm" autocomplete="on">
+                <fieldset>
+                    <legend>Daily Wellness Check-In</legend>
+                    <table>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Questions</th>
+                            <th>Responses</th>
+                        </tr>
+                        <tr>
+                            <td>1.</td>
+                            <td>How do you feel now?</td>
+                            <td>
+                                <div class="emoji-options">
+                                    <div class="emoji-option">
+                                        <input type="radio" id="excited" name="feeling" value="Excited">
+                                        <label for="excited">🤩 Excited</label>
+                                    </div>
+                                    <div class="emoji-option">
+                                        <input type="radio" id="happy" name="feeling" value="Happy">
+                                        <label for="happy">😊 Happy</label>
+                                    </div>
+                                    <div class="emoji-option">
+                                        <input type="radio" id="neutral" name="feeling" value="Neutral">
+                                        <label for="neutral">😐 Neutral</label>
+                                    </div>
+                                    <div class="emoji-option">
+                                        <input type="radio" id="sad" name="feeling" value="Sad">
+                                        <label for="sad">😔 Sad</label>
+                                    </div>
+                                    <div class="emoji-option">
+                                        <input type="radio" id="depressed" name="feeling" value="Depressed">
+                                        <label for="depressed">😖 Depressed</label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2.</td>
+                            <td>How would you rate your current energy level?</td>
+                            <td>
+                                <div class="range-container">
+                                    <input type="range" id="energy_level" name="energy_level" min="1" max="10" value="5" step="1">
+                                    <span class="range-value" id="energy_display">5</span>
+                                    <span>/10</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3.</td>
+                            <td>How would you rate your current stress level?</td>
+                            <td>
+                                <div class="range-container">
+                                    <input type="range" id="stress_level" name="stress_level" min="1" max="10" value="5" step="1">
+                                    <span class="range-value" id="stress_display">5</span>
+                                    <span>/10</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>4.</td>
+                            <td>How many hours of sleep did you get last night?</td>
+                            <td>
+                                <div class="range-container">
+                                    <input type="range" id="sleep_meter" name="sleep_measure" min="0" max="15" value="7" step="0.5">
+                                    <span class="range-value" id="sleep_value">7</span>
+                                    <span>hours</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>5.</td>
+                            <td>How many glasses of water have you had today?</td>
+                            <td>  
+                                <input type="number" id="water" name="water" min="0" max="20" placeholder="Enter number of glasses">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>6.</td>
+                            <td>When was the last time you exercised?</td>
+                            <td>  
+                                <input type="date" id="exercise" name="exercise">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>7.</td>
+                            <td>Have you interacted with your family or friends today?</td>
+                            <td>  
+                                <div class="emoji-options">
+                                    <div class="emoji-option">
+                                        <input type="radio" id="social-yes" name="social" value="Yes">
+                                        <label for="social-yes">👍 Yes</label>
+                                    </div>
+                                    <div class="emoji-option">
+                                        <input type="radio" id="social-no" name="social" value="No">
+                                        <label for="social-no">👎 No</label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>8.</td>
+                            <td>Have you had at least one proper meal today?</td>
+                            <td>  
+                                <div class="emoji-options">
+                                    <div class="emoji-option">
+                                        <input type="radio" id="meal-yes" name="meal" value="Yes">
+                                        <label for="meal-yes">👍 Yes</label>
+                                    </div>
+                                    <div class="emoji-option">
+                                        <input type="radio" id="meal-no" name="meal" value="No">
+                                        <label for="meal-no">👎 No</label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>9.</td>
+                            <td>Any additional notes about your day?</td>
+                            <td>  
+                                <input type="text" id="notes" name="notes" placeholder="Share any thoughts or feelings">
+                            </td>
+                        </tr>
+                    </table>
+                    <input type="submit" value="Submit My Check-In">
+                </fieldset>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div class="section-container fade-in" id="resultsContainer" style="display: none;">
+            <div class="health-score">
+                <h3>Your Health Score</h3>
+                <div class="score-circle" id="healthScore">82</div>
+                <p id="healthComment">Good job! You're doing better than 75% of users.</p>
+            </div>
+            
+            <div class="health-metrics">
+                <h3>Today's Metrics</h3>
+                <div class="metric">
+                    <span class="metric-label">Mood</span>
+                    <span class="metric-value" id="moodResult">Happy</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Energy Level</span>
+                    <span class="metric-value" id="energyResult">7/10</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Stress Level</span>
+                    <span class="metric-value" id="stressResult">4/10</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Sleep Duration</span>
+                    <span class="metric-value" id="sleepResult">7.5 hours</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Water Intake</span>
+                    <span class="metric-value" id="waterResult">6 glasses</span>
+                </div>
+            </div>
+            
+            <div class="recommendations">
+                <h3>Personalized Recommendations</h3>
+                <div class="recommendation">
+                    <i class="fas fa-moon"></i>
+                    <span id="rec1">Try to get 8 hours of sleep tonight for better energy tomorrow</span>
+                </div>
+                <div class="recommendation">
+                    <i class="fas fa-glass-whiskey"></i>
+                    <span id="rec2">Drink 2 more glasses of water today to reach your optimal hydration</span>
+                </div>
+                <div class="recommendation">
+                    <i class="fas fa-running"></i>
+                    <span id="rec3">Plan a 30-minute walk tomorrow to maintain your exercise routine</span>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Weekly Progress</span>
+                    <span id="progressPercent">65%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 65%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chatbot Section -->
+        <div class="section-container fade-in">
+            <div class="chatbot-header">
+                <i class="fas fa-robot"></i>
+                <h3>HealthAura Assistant</h3>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    Hello! I'm your HealthAura assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="Ask me about health tips...">
+                <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- Gamification Section -->
+        <div class="section-container fade-in">
+            <h3><i class="fas fa-trophy"></i> Your Achievements</h3>
+            <p>Complete daily check-ins to unlock badges and level up!</p>
+            
+            <div class="badges-container">
+                <div class="badge unlocked" data-tooltip="First Check-In">
+                    <i class="fas fa-check-circle"></i>
+                    <span class="badge-tooltip">First Check-In</span>
+                </div>
+                <div class="badge" data-tooltip="3-Day Streak">
+                    <i class="fas fa-fire"></i>
+                    <span class="badge-tooltip">3-Day Streak</span>
+                </div>
+                <div class="badge" data-tooltip="Hydration Master">
+                    <i class="fas fa-tint"></i>
+                    <span class="badge-tooltip">Hydration Master</span>
+                </div>
+                <div class="badge" data-tooltip="Sleep Champion">
+                    <i class="fas fa-bed"></i>
+                    <span class="badge-tooltip">Sleep Champion</span>
+                </div>
+                <div class="badge" data-tooltip="Energy Booster">
+                    <i class="fas fa-bolt"></i>
+                    <span class="badge-tooltip">Energy Booster</span>
+                </div>
+                <div class="badge" data-tooltip="Stress Manager">
+                    <i class="fas fa-brain"></i>
+                    <span class="badge-tooltip">Stress Manager</span>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Next Level Progress</span>
+                    <span>2/5 days</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 40%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>HealthAura</h3>
+            <p>Your personal health companion for a better, healthier life.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Features</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Testimonials</a></li>
+                <li><a href="#">Blog</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2025 Healthaura. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // DOM Elements
+    const healthForm = document.getElementById('healthForm');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const energyLevel = document.getElementById('energy_level');
+    const stressLevel = document.getElementById('stress_level');
+    const sleepMeter = document.getElementById('sleep_meter');
+    const energyDisplay = document.getElementById('energy_display');
+    const stressDisplay = document.getElementById('stress_display');
+    const sleepValue = document.getElementById('sleep_value');
+    const chatbotMessages = document.getElementById('chatbotMessages');
+    const chatbotInput = document.getElementById('chatbotInput');
+    const sendMessageBtn = document.getElementById('sendMessage');
+    
+    // Dark mode toggle
+    const toggleBtn = document.getElementById('toggleDark');
+    toggleBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        
+        if (document.body.classList.contains('dark-mode')) {
+            toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+        } else {
+            toggleBtn.innerHTML = '<i class="fas fa-moon"></i> <span>Dark Mode</span>';
+        }
+        
+        // Save preference to localStorage
+        localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    });
+
+    // Check for saved dark mode preference
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span>Light Mode</span>';
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        // Update range displays
+        energyLevel.addEventListener('input', updateEnergyDisplay);
+        stressLevel.addEventListener('input', updateStressDisplay);
+        sleepMeter.addEventListener('input', updateSleepDisplay);
+        
+        // Form submission
+        healthForm.addEventListener('submit', handleSubmit);
+        
+        // Chatbot functionality
+        sendMessageBtn.addEventListener('click', sendChatbotMessage);
+        chatbotInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatbotMessage();
+            }
+        });
+        
+        // Initialize displays
+        updateEnergyDisplay();
+        updateStressDisplay();
+        updateSleepDisplay();
+    });
+    
+    // Functions
+    function updateEnergyDisplay() {
+        energyDisplay.textContent = energyLevel.value;
+    }
+    
+    function updateStressDisplay() {
+        stressDisplay.textContent = stressLevel.value;
+    }
+    
+    function updateSleepDisplay() {
+        sleepValue.textContent = sleepMeter.value;
+    }
+    
+    function handleSubmit(event) {
+        event.preventDefault();
+        
+        // Show loading spinner
+        const submitBtn = healthForm.querySelector('input[type="submit"]');
+        submitBtn.value = 'Analyzing...';
+        submitBtn.disabled = true;
+        
+        // Simulate analysis delay
+        setTimeout(() => {
+            // Get form values
+            const formData = {
+                feeling: document.querySelector('input[name="feeling"]:checked')?.value,
+                energy_level: energyLevel.value,
+                stress_level: stressLevel.value,
+                sleep_measure: sleepMeter.value,
+                water: document.getElementById('water').value,
+                exercise: document.getElementById('exercise').value,
+                social: document.querySelector('input[name="social"]:checked')?.value,
+                meal: document.querySelector('input[name="meal"]:checked')?.value,
+                notes: document.getElementById('notes').value
+            };
+            
+            // Validate form
+            if (!formData.feeling || !formData.water || !formData.exercise || !formData.social || !formData.meal) {
+                alert('Please fill in all required fields before submitting.');
+                submitBtn.value = 'Submit My Check-In';
+                submitBtn.disabled = false;
+                return;
+            }
+            
+            // Calculate health score (simple algorithm for demo)
+            const healthScore = calculateHealthScore(formData);
+            
+            // Display results
+            displayResults(formData, healthScore);
+            
+            // Reset form button
+            submitBtn.value = 'Check-In Submitted!';
+            setTimeout(() => {
+                submitBtn.value = 'Submit My Check-In';
+                submitBtn.disabled = false;
+            }, 2000);
+            
+            // In a real app, you would send this data to your backend
+            // sendDataToBackend(formData);
+            
+        }, 1500);
+    }
+    
+    function calculateHealthScore(data) {
+        // Simple scoring algorithm (in a real app, this would be more sophisticated)
+        let score = 50; // Base score
+        
+        // Mood (20% weight)
+        const moodScores = {
+            'Excited': 20,
+            'Happy': 15,
+            'Neutral': 10,
+            'Sad': 5,
+            'Depressed': 0
+        };
+        score += moodScores[data.feeling] || 0;
+        
+        // Energy (15% weight)
+        score += (parseInt(data.energy_level) / 10) * 15;
+        
+        // Stress (15% weight) - inverse
+        score += ((10 - parseInt(data.stress_level)) / 10) * 15;
+        
+        // Sleep (20% weight)
+        const sleepHours = parseFloat(data.sleep_measure);
+        if (sleepHours >= 7 && sleepHours <= 9) score += 20; // Optimal
+        else if (sleepHours >= 6 && sleepHours < 7) score += 15; // Slightly low
+        else if (sleepHours > 9 && sleepHours <= 10) score += 15; // Slightly high
+        else if (sleepHours >= 5 && sleepHours < 6) score += 10; // Low
+        else if (sleepHours > 10 && sleepHours <= 12) score += 10; // High
+        else score += 5; // Very low or very high
+        
+        // Water (10% weight)
+        const waterGlasses = parseInt(data.water);
+        if (waterGlasses >= 8) score += 10; // Optimal
+        else if (waterGlasses >= 6) score += 8; // Good
+        else if (waterGlasses >= 4) score += 5; // Okay
+        else score += 3; // Low
+        
+        // Exercise (10% weight)
+        const exerciseDate = new Date(data.exercise);
+        const today = new Date();
+        const diffDays = Math.floor((today - exerciseDate) / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 0) score += 10; // Exercised today
+        else if (diffDays <= 2) score += 8; // Within 2 days
+        else if (diffDays <= 5) score += 5; // Within 5 days
+        else score += 2; // More than 5 days
+        
+        // Social (5% weight)
+        if (data.social === 'Yes') score += 5;
+        
+        // Meal (5% weight)
+        if (data.meal === 'Yes') score += 5;
+        
+        // Ensure score is between 0-100
+        score = Math.max(0, Math.min(100, Math.round(score)));
+        
+        return score;
+    }
+    
+    function displayResults(data, score) {
+        // Show results container
+        resultsContainer.style.display = 'block';
+        
+        // Update score
+        document.getElementById('healthScore').textContent = score;
+        
+        // Update health comment based on score
+        let comment = '';
+        if (score >= 90) comment = 'Excellent! You\'re in the top 5% of users!';
+        else if (score >= 80) comment = 'Great job! You\'re doing better than 80% of users.';
+        else if (score >= 70) comment = 'Good! You\'re healthier than 65% of users.';
+        else if (score >= 60) comment = 'Fair. There\'s room for improvement.';
+        else if (score >= 50) comment = 'Below average. Let\'s work on some areas.';
+        else comment = 'Needs improvement. Check the recommendations below.';
+        document.getElementById('healthComment').textContent = comment;
+        
+        // Update metrics
+        document.getElementById('moodResult').textContent = data.feeling;
+        document.getElementById('energyResult').textContent = `${data.energy_level}/10`;
+        document.getElementById('stressResult').textContent = `${data.stress_level}/10`;
+        document.getElementById('sleepResult').textContent = `${data.sleep_measure} hours`;
+        document.getElementById('waterResult').textContent = `${data.water} glasses`;
+        
+        // Generate recommendations
+        generateRecommendations(data, score);
+        
+        // Update progress (random for demo)
+        const progress = Math.min(100, Math.max(0, Math.floor(score / 100 * 70 + Math.random() * 30)));
+        document.getElementById('progressPercent').textContent = `${progress}%`;
+        document.getElementById('progressFill').style.width = `${progress}%`;
+        
+        // Scroll to results
+        resultsContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function generateRecommendations(data, score) {
+        // Clear previous recommendations
+        const recElements = ['rec1', 'rec2', 'rec3'];
+        recElements.forEach(id => document.getElementById(id).textContent = '');
+        
+        // Generate based on lowest scoring areas
+        const recommendations = [];
+        
+        // Mood recommendation
+        if (data.feeling === 'Depressed' || data.feeling === 'Sad') {
+            recommendations.push({
+                icon: 'fas fa-smile',
+                text: 'Consider talking to a friend or trying a mindfulness exercise to improve your mood.'
+            });
+        }
+        
+        // Energy recommendation
+        if (parseInt(data.energy_level) < 5) {
+            recommendations.push({
+                icon: 'fas fa-bolt',
+                text: 'Your energy is low. Try a short walk or healthy snack to boost your energy.'
+            });
+        }
+        
+        // Stress recommendation
+        if (parseInt(data.stress_level) > 6) {
+            recommendations.push({
+                icon: 'fas fa-spa',
+                text: 'Your stress is high. Try deep breathing exercises or a short meditation.'
+            });
+        }
+        
+        // Sleep recommendation
+        const sleepHours = parseFloat(data.sleep_measure);
+        if (sleepHours < 7) {
+            recommendations.push({
+                icon: 'fas fa-moon',
+                text: `Aim for 7-9 hours of sleep. You got ${sleepHours} last night. Try going to bed earlier.`
+            });
+        } else if (sleepHours > 9) {
+            recommendations.push({
+                icon: 'fas fa-sun',
+                text: `You slept ${sleepHours} hours. Too much sleep can also make you tired. Try a more regular schedule.`
+            });
+        }
+        
+        // Water recommendation
+        const waterGlasses = parseInt(data.water);
+        if (waterGlasses < 6) {
+            recommendations.push({
+                icon: 'fas fa-tint',
+                text: `You've had ${waterGlasses} glasses of water. Try to drink at least 8 glasses daily.`
+            });
+        }
+        
+        // Exercise recommendation
+        const exerciseDate = new Date(data.exercise);
+        const today = new Date();
+        const diffDays = Math.floor((today - exerciseDate) / (1000 * 60 * 60 * 24));
+        
+        if (diffDays > 2) {
+            recommendations.push({
+                icon: 'fas fa-running',
+                text: `It's been ${diffDays} days since you exercised. Try to get some physical activity today.`
+            });
+        }
+        
+        // Social recommendation
+        if (data.social === 'No') {
+            recommendations.push({
+                icon: 'fas fa-users',
+                text: 'You haven\'t socialized today. Reach out to someone - it can boost your mood!'
+            });
+        }
+        
+        // Meal recommendation
+        if (data.meal === 'No') {
+            recommendations.push({
+                icon: 'fas fa-utensils',
+                text: 'Make sure to have at least one balanced meal today for proper nutrition.'
+            });
+        }
+        
+        // If no specific recommendations, give general ones
+        if (recommendations.length === 0) {
+            recommendations.push(
+                {
+                    icon: 'fas fa-seedling',
+                    text: 'Great job! Consider trying a new healthy recipe this week.'
+                },
+                {
+                    icon: 'fas fa-book',
+                    text: 'Learn about a new health topic to maintain your wellness.'
+                },
+                {
+                    icon: 'fas fa-hiking',
+                    text: 'Plan an outdoor activity this weekend to enjoy nature.'
+                }
+            );
+        }
+        
+        // Display recommendations (up to 3)
+        for (let i = 0; i < Math.min(3, recommendations.length); i++) {
+            const recElement = document.getElementById(recElements[i]);
+            recElement.innerHTML = `<i class="${recommendations[i].icon}"></i> ${recommendations[i].text}`;
+        }
+    }
+    
+    function sendChatbotMessage() {
+        const message = chatbotInput.value.trim();
+        if (!message) return;
+        
+        // Add user message to chat
+        addMessage(message, 'user');
+        chatbotInput.value = '';
+        
+        // Simple chatbot responses (in a real app, you'd use an API)
+        setTimeout(() => {
+            let response = '';
+            
+            if (message.toLowerCase().includes('hello') || message.toLowerCase().includes('hi')) {
+                response = 'Hello there! How can I assist you with your health and wellness today?';
+            } else if (message.toLowerCase().includes('sleep')) {
+                response = 'Getting 7-9 hours of quality sleep is essential for health. Try maintaining a consistent sleep schedule and avoiding screens before bed.';
+            } else if (message.toLowerCase().includes('stress')) {
+                response = 'To manage stress, try deep breathing exercises, meditation, or physical activity. Even a short walk can help reduce stress levels.';
+            } else if (message.toLowerCase().includes('energy')) {
+                response = 'For more energy, ensure you\'re getting enough sleep, staying hydrated, eating balanced meals, and moving your body regularly.';
+            } else if (message.toLowerCase().includes('water') || message.toLowerCase().includes('hydrat')) {
+                response = 'Aim for 8 glasses (about 2 liters) of water daily. Carry a water bottle with you as a reminder to drink regularly.';
+            } else if (message.toLowerCase().includes('exercise') || message.toLowerCase().includes('workout')) {
+                response = 'The WHO recommends at least 150 minutes of moderate exercise per week. Find activities you enjoy to make it sustainable!';
+            } else if (message.toLowerCase().includes('diet') || message.toLowerCase().includes('eat')) {
+                response = 'A balanced diet includes plenty of fruits, vegetables, whole grains, lean proteins, and healthy fats. Try to minimize processed foods.';
+            } else {
+                response = 'I\'m here to help with health and wellness advice. You can ask me about sleep, stress, nutrition, exercise, or mental health.';
+            }
+            
+            addMessage(response, 'bot');
+        }, 1000);
+    }
+    
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', `${sender}-message`);
+        messageDiv.textContent = text;
+        chatbotMessages.appendChild(messageDiv);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthaura - Your Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --background: #f0f4f8;
+            --text: #333;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --nav-bg: #333;
+            --success: #8BC34A;
+            --warning: #FFC107;
+            --danger: #F44336;
+        }
+        
+        [data-theme="dark"] {
+            --background: #121212;
+            --text: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --shadow: rgba(255, 255, 255, 0.05);
+            --nav-bg: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s ease-in-out;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #toggleDark {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav {
+            background: var(--nav-bg);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        nav a i {
+            font-size: 1.1em;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .profile-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .profile-card {
+            flex: 1;
+            min-width: 300px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), transparent);
+            z-index: 0;
+        }
+
+        .profile-pic {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            z-index: 1;
+        }
+
+        .profile-info {
+            flex: 1;
+            z-index: 1;
+        }
+
+        .profile-info h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.8em;
+        }
+
+        .profile-info p {
+            margin: 5px 0;
+            color: var(--text);
+        }
+
+        .profile-bio {
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .edit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .edit-btn:hover {
+            background: #388E3C;
+        }
+
+        .aura-card {
+            flex: 1;
+            min-width: 300px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px var(--shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aura-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.1), transparent);
+            z-index: 0;
+        }
+
+        .aura-title {
+            color: var(--secondary);
+            margin-top: 0;
+            font-size: 1.5em;
+            z-index: 1;
+            position: relative;
+        }
+
+        .aura-visual {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 20px auto;
+            background: conic-gradient(
+                #4CAF50 0% 30%,
+                #2196F3 30% 60%,
+                #FF9800 60% 90%,
+                #9C27B0 90% 100%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            position: relative;
+            animation: pulseAura 4s infinite alternate;
+        }
+
+        @keyframes pulseAura {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(0, 0, 0, 0.1); }
+            100% { transform: scale(1.05); box-shadow: 0 0 30px rgba(76, 175, 80, 0.3); }
+        }
+
+        .aura-persona {
+            font-weight: 600;
+            font-size: 1.2em;
+            color: var(--primary);
+            margin: 10px 0;
+            z-index: 1;
+            position: relative;
+        }
+
+        h2 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .section-card h3 {
+            color: var(--primary);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .saved-item {
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .saved-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .saved-item p {
+            margin: 5px 0;
+        }
+
+        .saved-item .item-author {
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .journey-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            position: relative;
+        }
+
+        .badge .badge-tooltip {
+            position: absolute;
+            bottom: -40px;
+            background: var(--card-bg);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+
+        .badge:hover .badge-tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: -35px;
+        }
+
+        .journal-entry {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .journal-entry:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .entry-date {
+            font-size: 0.9em;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .entry-content {
+            margin: 10px 0;
+        }
+
+        .entry-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+
+        .settings-option {
+            margin-bottom: 20px;
+        }
+
+        .settings-option label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .settings-option select, .settings-option input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emergency-contacts {
+            margin-top: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(244, 67, 54, 0.1);
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .contact-name {
+            font-weight: 500;
+        }
+
+        .contact-number {
+            color: var(--danger);
+        }
+
+        .health-info {
+            margin-top: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+        }
+
+        .info-item h4 {
+            margin: 0 0 5px;
+            color: var(--primary);
+        }
+
+        .save-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+        }
+
+        .save-btn:hover {
+            background: #388E3C;
+        }
+
+        .location-info {
+            margin-top: 20px;
+        }
+
+        .location-map {
+            height: 150px;
+            background: #eee;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .location-map i {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .location-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .location-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .location-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .location-btn.secondary {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--secondary);
+        }
+
+        .health-issues {
+            margin-top: 20px;
+        }
+
+        .issue-item {
+            padding: 10px;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .issue-title {
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .issue-desc {
+            font-size: 0.9em;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: left;
+        }
+
+        .footer-column h3 {
+            margin-top: 0;
+            position: relative;
+            padding-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: white;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column ul li a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+            font-size: 1.05em;
+        }
+
+        .footer-column ul li a:hover {
+            opacity: 1;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5em;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .social-links a:hover {
+            opacity: 1;
+        }
+
+        .copyright {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.95em;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+            }
+            
+            .journey-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .location-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .journey-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>You, in Aura</h1>
+    <button id="toggleDark">
+        <i class="fas fa-moon"></i>
+        <span>Dark Mode</span>
+    </button>
+</header>
+
+<nav>
+    <a href="Dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="AuraCheck.html"><i class="fas fa-heartbeat"></i> Aura Check</a>
+    <a href="moodmuse.html"><i class="fas fa-smile"></i> Mood Muse</a>
+    <a href="healthbuddy.html"><i class="fas fa-robot"></i> Health Buddy</a>
+    <a href="motivational.html"><i class="fas fa-medal"></i> Motivational</a>
+    <a href="comm.html"><i class="fas fa-users"></i> Community</a>
+    <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+</nav>
+
+<div class="container">
+    <div class="profile-header">
+        <div class="profile-card">
+            <img src="profile.jpeg" alt="Profile" class="profile-pic">
+            <div class="profile-info">
+                <h2>Akshara</h2>
+                <p>28 years • Mumbai</p>
+                <p class="profile-bio">Just trying to be gentle with myself 💫</p>
+                <button class="edit-btn"><i class="fas fa-edit"></i> Edit Profile</button>
+            </div>
+        </div>
+        
+        <div class="aura-card">
+            <h3 class="aura-title">Your Aura Persona</h3>
+            <div class="aura-visual"></div>
+            <p class="aura-persona">Mindful Explorer</p>
+            <p>Your aura reflects balance and curiosity, with strong energy for learning and growth.</p>
+        </div>
+    </div>
+
+    <h2>Basic Profile Information</h2>
+    <div class="section-grid">
+        <div class="section-card">
+            <h3><i class="fas fa-user-circle"></i> Personal Details</h3>
+            <div class="info-item">
+                <h4>Full Name</h4>
+                <p>Akshara</p>
+            </div>
+            <div class="info-item">
+                <h4>Date of Birth</h4>
+                <p>June 15, 1997</p>
+            </div>
+            <div class="info-item">
+                <h4>Gender</h4>
+                <p>Female</p>
+            </div>
+            <div class="info-item">
+                <h4>Blood Type</h4>
+                <p>O+</p>
+            </div>
+            <button class="edit-btn" style="margin-top: 20px;"><i class="fas fa-edit"></i> Edit Details</button>
+        </div>
+        
+        <div class="section-card">
+            <h3><i class="fas fa-map-marker-alt"></i> Address & Location</h3>
+            <div class="info-item">
+                <h4>Home Address</h4>
+                <p>123 Wellness Street, Apt 4B<br>Mumbai, India</p>
+            </div>
+            <div class="location-info">
+                <h4>Current Location</h4>
+                <div class="location-map">
+                    <div style="text-align: center;">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <p>Maharashtra</p>
+                    </div>
+                </div>
+                <div class="location-actions">
+                    <button class="location-btn primary">
+                        <i class="fas fa-location-arrow"></i> Share Location
+                    </button>
+                    <button class="location-btn secondary">
+                        <i class="fas fa-sync-alt"></i> Update
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section-card">
+            <h3><i class="fas fa-phone-alt"></i> Emergency Contacts</h3>
+            <div class="emergency-contacts">
+                <div class="contact-item">
+                    <span class="contact-name">Akshara Gupta</span>
+                    <span class="contact-number">99432112343</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-name">Michelle Joseph</span>
+                    <span class="contact-number">9434656778</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-name">Abhishek Gill</span>
+                    <span class="contact-number">9324550023</span>
+                </div>
+            </div>
+            <button class="edit-btn" style="margin-top: 20px;"><i class="fas fa-plus"></i> Add Contact</button>
+        </div>
+    </div>
+
+    <h2>Health Information</h2>
+    <div class="section-grid">
+        <div class="section-card">
+            <h3><i class="fas fa-allergies"></i> Allergies</h3>
+            <div class="health-info">
+                <div class="info-item">
+                    <h4>Medication Allergies</h4>
+                    <p>Penicillin, Sulfa drugs</p>
+                </div>
+                <div class="info-item">
+                    <h4>Food Allergies</h4>
+                    <p>Peanuts, Lacotose</p>
+                </div>
+                <div class="info-item">
+                    <h4>Environmental Allergies</h4>
+                    <p>Pollen, Dust mites</p>
+                </div>
+            </div>
+            <button class="edit-btn" style="margin-top: 20px;"><i class="fas fa-edit"></i> Update Allergies</button>
+        </div>
+        
+        <div class="section-card">
+            <h3><i class="fas fa-syringe"></i> Vaccinations</h3>
+            <div class="health-info">
+                <div class="info-item">
+                    <h4>COVID-19</h4>
+                    <p>Fully vaccinated (Last dose: March 2023)</p>
+                </div>
+                <div class="info-item">
+                    <h4>Influenza</h4>
+                    <p>2023-2024 season (October 2023)</p>
+                </div>
+                <div class="info-item">
+                    <h4>Tetanus</h4>
+                    <p>Up to date (Last dose: 2018)</p>
+                </div>
+                <div class="info-item">
+                    <h4>Other Vaccinations</h4>
+                    <p>MMR, Hepatitis B, Varicella</p>
+                </div>
+            </div>
+            <button class="edit-btn" style="margin-top: 20px;"><i class="fas fa-edit"></i> Update Vaccinations</button>
+        </div>
+        
+        <div class="section-card">
+            <h3><i class="fas fa-file-medical"></i> Health Conditions</h3>
+            <div class="health-issues">
+                <div class="issue-item">
+                    <div class="issue-title">Asthma</div>
+                    <div class="issue-desc">Mild persistent, diagnosed 2010</div>
+                </div>
+                <div class="issue-item">
+                    <div class="issue-title">Migraine</div>
+                    <div class="issue-desc">With aura, 2-3 episodes per month</div>
+                </div>
+                <div class="issue-item">
+                    <div class="issue-title">Seasonal Affective Disorder</div>
+                    <div class="issue-desc">Managed with light therapy</div>
+                </div>
+            </div>
+            <button class="edit-btn" style="margin-top: 20px;"><i class="fas fa-edit"></i> Update Conditions</button>
+        </div>
+    </div>
+
+    <h2>Saved & Favorited</h2>
+    <div class="section-grid">
+        <div class="section-card">
+            <h3><i class="fas fa-quote-left"></i> Saved Quotes</h3>
+            <div class="saved-item">
+                <p>"The only way to do great work is to love what you do."</p>
+                <p class="item-author">— Steve Jobs</p>
+            </div>
+            <div class="saved-item">
+                <p>"You are enough just as you are."</p>
+                <p class="item-author">— Unknown</p>
+            </div>
+            <div class="saved-item">
+                <p>"Progress, not perfection."</p>
+                <p class="item-author">— HealthAura</p>
+            </div>
+        </div>
+        
+        <div class="section-card">
+            <h3><i class="fas fa-music"></i> Favorite Playlists</h3>
+            <div class="saved-item">
+                <p>Morning Calm</p>
+                <p class="item-author">Acoustic • 45 min</p>
+            </div>
+            <div class="saved-item">
+                <p>Focus Flow</p>
+                <p class="item-author">Lo-fi • 1 hr 30 min</p>
+            </div>
+            <div class="saved-item">
+                <p>Sleep Sanctuary</p>
+                <p class="item-author">Nature Sounds • 8 hr</p>
+            </div>
+        </div>
+        
+        <div class="section-card">
+            <h3><i class="fas fa-bookmark"></i> Bookmarked Tutorials</h3>
+            <div class="saved-item">
+                <p>5-Minute Morning Yoga</p>
+                <p class="item-author">Health Buddy</p>
+            </div>
+            <div class="saved-item">
+                <p>Breathing for Anxiety</p>
+                <p class="item-author">Health Buddy</p>
+            </div>
+            <div class="saved-item">
+                <p>Healthy Meal Prep</p>
+                <p class="item-author">Community</p>
+            </div>
+        </div>
+    </div>
+
+    <h2>Your Journey Snapshot</h2>
+    <div class="section-card">
+        <div class="journey-stats">
+            <div class="stat-item">
+                <div class="stat-value">20</div>
+                <div class="stat-label">Days with HealthAura</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">21</div>
+                <div class="stat-label">Aura Check-ins</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">18</div>
+                <div class="stat-label">Mood Muse Visits</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Badges Earned</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">14</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">8</div>
+                <div class="stat-label">Community Posts</div>
+            </div>
+        </div>
+        
+        <h3 style="margin-top: 30px;"><i class="fas fa-award"></i> Recent Badges</h3>
+        <div class="badges-container">
+            <div class="badge">
+                <i class="fas fa-tint"></i>
+                <div class="badge-tooltip">Hydration Hero - Drank 8 glasses for 7 days straight</div>
+            </div>
+            <div class="badge">
+                <i class="fas fa-moon"></i>
+                <div class="badge-tooltip">Sleep Master - 15 days of good sleep</div>
+            </div>
+            <div class="badge">
+                <i class="fas fa-heart"></i>
+                <div class="badge-tooltip">Heart Helper - 15 days of exercise</div>
+            </div>
+            <div class="badge">
+                <i class="fas fa-medal"></i>
+                <div class="badge-tooltip">Month Master - 15 day streak</div>
+            </div>
+        </div>
+    </div>
+
+    <h2>Private Journal & Notes</h2>
+    <div class="section-card">
+        <h3><i class="fas fa-book"></i> Personal Journal</h3>
+        <div class="journal-entry">
+            <div class="entry-date">March 15, 2025</div>
+            <div class="entry-content">
+                Today I felt really anxious in the morning, but the breathing exercises from Health Buddy helped me calm down. I'm proud that I recognized I needed help and reached for tools instead of just suffering through it.
+            </div>
+            <div class="entry-tags">
+                <span class="tag">Anxiety</span>
+                <span class="tag">Progress</span>
+            </div>
+        </div>
+        <div class="journal-entry">
+            <div class="entry-date">March 12, 2025</div>
+            <div class="entry-content">
+                Woke up feeling refreshed after 8 hours of sleep! Made a healthy breakfast and went for a walk. The morning calm playlist was perfect for starting my day mindfully.
+            </div>
+            <div class="entry-tags">
+                <span class="tag">Good Day</span>
+                <span class="tag">Morning Routine</span>
+            </div>
+        </div>
+        <button class="edit-btn" style="margin-top: 20px;"><i class="fas fa-plus"></i> Add New Entry</button>
+    </div>
+
+    <h2>Settings & Preferences</h2>
+    <div class="section-card">
+        <div class="settings-option">
+            <label>Mood Muse Music Style</label>
+            <select>
+                <option>Lo-fi</option>
+                <option selected>Acoustic</option>
+                <option>Nature Sounds</option>
+                <option>Classical</option>
+                <option>Ambient</option>
+            </select>
+        </div>
+        
+        <div class="settings-option">
+            <label>Language Preference</label>
+            <select>
+                <option selected>English</option>
+                <option>Spanish</option>
+                <option>French</option>
+                <option>German</option>
+                <option>Japanese</option>
+            </select>
+        </div>
+        
+        <div class="settings-option">
+            <label class="toggle-label">
+                <span>Daily Check-in Reminders</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </label>
+        </div>
+        
+        <div class="settings-option">
+            <label class="toggle-label">
+                <span>Weekly Progress Reports</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </label>
+        </div>
+        
+        <div class="settings-option">
+            <label class="toggle-label">
+                <span>Dark Mode</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </label>
+        </div>
+        
+        <button class="save-btn">Save Preferences</button>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>HealthAura</h3>
+            <p>Your personal health companion for a better, healthier life.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="Dashboard.html">Home</a></li>
+                <li><a href="#">Features</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Testimonials</a></li>
+                <li><a href="#">Blog</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2025 Healthaura. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Dark mode toggle
+        const toggleBtn = document.getElementById("toggleDark");
+        const darkModeToggle = document.getElementById("darkModeToggle");
+        
+        function toggleDarkMode(isDark) {
+            document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            toggleBtn.innerHTML = isDark 
+                ? '<i class="fas fa-sun"></i> <span>Light Mode</span>'
+                : '<i class="fas fa-moon"></i> <span>Dark Mode</span>';
+            darkModeToggle.checked = isDark;
+            localStorage.setItem("darkMode", isDark);
+        }
+        
+        toggleBtn.addEventListener("click", () => {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            toggleDarkMode(!isDark);
+        });
+        
+        darkModeToggle.addEventListener("change", (e) => {
+            toggleDarkMode(e.target.checked);
+        });
+        
+        // Check for saved dark mode preference
+        if (localStorage.getItem("darkMode") === "true") {
+            toggleDarkMode(true);
+        }
+        
+        // Simulate aura colors changing
+        const auraVisual = document.querySelector('.aura-visual');
+        let hueRotation = 0;
+        
+        setInterval(() => {
+            hueRotation = (hueRotation + 1) % 360;
+            auraVisual.style.filter = `hue-rotate(${hueRotation}deg)`;
+        }, 100);
+        
+        // Location button functionality
+        document.querySelector('.location-btn.primary').addEventListener('click', function() {
+            alert("Location sharing would be enabled in a real application");
+        });
+        
+        document.querySelector('.location-btn.secondary').addEventListener('click', function() {
+            alert("Location would be updated in a real application");
+        });
+        
+        // Load user data from localStorage if available
+        let userData = {
+            name: "Akshara",
+            fullName: "Akshara",
+            age: 28,
+            dob: "June 15, 1997",
+            gender: "Female",
+            bloodType: "O+",
+            location: "Mumbai",
+            address: "123 Wellness Street, Mumbai, India",
+            bio: "Just trying to be gentle with myself 💫",
+            persona: "Mindful Explorer",
+            contacts: [
+                { name: "Sarah Miller (Spouse)", number: "(555) 123-4567" },
+                { name: "Dr. James Wilson", number: "(555) 987-6543" },
+                { name: "Michael Johnson (Father)", number: "(555) 456-7890" }
+            ],
+            allergies: {
+                medication: "Penicillin, Sulfa drugs",
+                food: "Peanuts, Shellfish",
+                environmental: "Pollen, Dust mites"
+            },
+            vaccinations: [
+                { name: "COVID-19", status: "Fully vaccinated (Last dose: March 2023)" },
+                { name: "Influenza", status: "2023-2024 season (October 2023)" },
+                { name: "Tetanus", status: "Up to date (Last dose: 2018)" },
+                { name: "Other", status: "MMR, Hepatitis B, Varicella" }
+            ],
+            conditions: [
+                { name: "Asthma", description: "Mild persistent, diagnosed 2010" },
+                { name: "Migraine", description: "With aura, 2-3 episodes per month" },
+                { name: "Seasonal Affective Disorder", description: "Managed with light therapy" }
+            ],
+            joinedDate: new Date(Date.now() - 287 * 24 * 60 * 60 * 1000),
+            checkins: 156,
+            moodVisits: 89,
+            badges: 12,
+            streak: 42,
+            posts: 8,
+            journalEntries: [
+                {
+                    date: "June 15, 2023",
+                    content: "Today I felt really anxious in the morning, but the breathing exercises from Health Buddy helped me calm down. I'm proud that I recognized I needed help and reached for tools instead of just suffering through it.",
+                    tags: ["Anxiety", "Progress"]
+                },
+                {
+                    date: "June 12, 2023",
+                    content: "Woke up feeling refreshed after 8 hours of sleep! Made a healthy breakfast and went for a walk. The morning calm playlist was perfect for starting my day mindfully.",
+                    tags: ["Good Day", "Morning Routine"]
+                }
+            ],
+            settings: {
+                musicStyle: "Acoustic",
+                language: "English",
+                checkinReminders: true,
+                weeklyReports: true,
+                darkMode: localStorage.getItem("darkMode") === "true"
+            }
+        };
+        
+        // In a real app, you would load this from localStorage or an API
+        // if (localStorage.getItem("healthAuraProfile")) {
+        //     userData = JSON.parse(localStorage.getItem("healthAuraProfile"));
+        // }
+        
+        // Function to save user data
+        function saveUserData() {
+            // In a real app, you would save to localStorage or an API
+            // localStorage.setItem("healthAuraProfile", JSON.stringify(userData));
+            console.log("User data saved", userData);
+        }
+        
+        // Set up edit buttons
+        document.querySelectorAll('.edit-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // In a real app, this would open an edit modal
+                alert("Edit functionality would open a form in a real application");
+            });
+        });
+        
+        // Save preferences button
+        document.querySelector('.save-btn').addEventListener('click', function() {
+            // Update settings from form
+            userData.settings.musicStyle = document.querySelector('select').value;
+            userData.settings.language = document.querySelectorAll('select')[1].value;
+            userData.settings.checkinReminders = document.querySelectorAll('input[type="checkbox"]')[0].checked;
+            userData.settings.weeklyReports = document.querySelectorAll('input[type="checkbox"]')[1].checked;
+            userData.settings.darkMode = document.querySelectorAll('input[type="checkbox"]')[2].checked;
+            
+            saveUserData();
+            alert("Preferences saved successfully!");
+        });
+    });
+</script>
+</body>
+</html>

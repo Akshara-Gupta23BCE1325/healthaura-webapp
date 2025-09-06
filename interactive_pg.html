@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome Page</title>
+    
+    <style>
+        body { 
+            background-color: white;
+            background-repeat: no-repeat;
+            background-size: cover; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            justify-content: flex-start;
+        }
+
+        .title-bar {
+            color: cornflowerblue;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            text-align: center;
+        }
+
+        .content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-top: 70px; 
+        }
+
+        .heart-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0.1;
+            animation: heart-fadeout 5s ease-in-out forwards;
+            z-index: 1;
+        }
+
+        @keyframes heart-fadeout {
+            0% { opacity: 0.1; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .heart-image {
+            width: 350px; 
+            height: 350px;
+            animation: beat 1s ease-in-out infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        #dashboard-btn {
+            display: none; 
+            opacity: 0;
+            padding: 12px 20px;
+            font-size: 18px;
+            color: white;
+            background: purple;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: opacity 1s ease-in-out;
+            margin-bottom: 30px;
+        }
+
+        #dashboard-btn:hover {
+            background: #434190;
+        }
+
+        .button-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="title-bar">
+        <h2>HealthAura : A Personalized Health, Mood & Wellness Journey</h2>
+    </div>
+
+    <div class="content">
+        <div class="heart-container">
+            <img src="heart.jpg" alt="Beating Heart" class="heart-image">
+        </div>
+    </div>
+
+    <div class="button-container">
+        <a href="dashboard.html"><button id="dashboard-btn" type="button">Go to Dashboard</button></a>
+    </div>
+
+    <script>
+        document.getElementById("dashboard-btn").style.display = "none";
+
+        setTimeout(function () {
+            let btn = document.getElementById("dashboard-btn");
+            btn.style.display = "block";
+            setTimeout(() => btn.style.opacity = "1", 50); 
+        }, 5000);
+    </script>
+
+</body>
+
+</html>

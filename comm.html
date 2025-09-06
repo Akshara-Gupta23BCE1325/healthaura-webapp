@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Forum Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --dark: #1b263b;
+            --light: #f8f9fa;
+            --success: #8BC34A;
+            --warning: #FFC107;
+            --danger: #F44336;
+            --gray: #adb5bd;
+            --background: #f0f4f8;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --text: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease-in-out;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #toggleDark {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #toggleDark:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation Styles */
+        nav {
+            background: #333;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        nav a i {
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .user-profile {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .username {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .user-level {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3e8e41;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .post-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            resize: none;
+            margin-bottom: 10px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .post-form textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+        }
+
+        .post {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .post-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .post-content {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .post-user {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .post-time {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .post-text {
+            margin: 10px 0;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .post-action:hover {
+            color: var(--primary);
+        }
+
+        .post-action.liked {
+            color: var(--danger);
+        }
+
+        .replies {
+            margin-left: 60px;
+            padding-left: 15px;
+            border-left: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .reply-form {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .badge-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .chatbot-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-title {
+            font-weight: 600;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .chatbot-messages {
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: #f1f1f1;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .chatbot-input button {
+            margin-left: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+        }
+
+        .leaderboard {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard th, .leaderboard td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard th {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .leaderboard tr:hover {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .leaderboard .rank {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .leaderboard .user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .leaderboard-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #f1f1f1;
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .chatbot-container {
+                width: 90%;
+                right: 5%;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        /* Dark mode styles */
+        body.dark-mode {
+            background: #121212;
+            color: #e0e0e0;
+            --background: #121212;
+            --text: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --shadow: rgba(255, 255, 255, 0.05);
+        }
+
+        body.dark-mode .header-content,
+        body.dark-mode .sidebar,
+        body.dark-mode .card {
+            background: rgba(30, 30, 30, 0.9);
+            color: #f1f1f1;
+        }
+
+        body.dark-mode .card-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .post {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .replies {
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .post-form textarea {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f1f1;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode .post-action {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        body.dark-mode .post-action:hover {
+            color: var(--secondary);
+        }
+
+        body.dark-mode .bot-message {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f1f1;
+        }
+
+        /* Footer Styles */
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: left;
+        }
+
+        .footer-column h3 {
+            margin-top: 0;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: white;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            opacity: 1;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5em;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .social-links a:hover {
+            opacity: 1;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Community Forum Pro</h1>
+    <button id="toggleDark">
+        <i class="fas fa-moon"></i>
+        <span>Dark Mode</span>
+    </button>
+</header>
+
+<nav>
+    <a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="AuraCheck.html"><i class="fas fa-trophy"></i> Aura Check</a>
+    <a href="moodmuse.html"><i class="fas fa-award"></i> Mood Muse</a>
+    <a href="healthbuddy.html"><i class="fas fa-users"></i> Health Buddy</a>
+    <a href="comm.html"><i class="fas fa-cog"></i> Community</a>
+    <a href="profile.html"><i class="fas fa-question-circle"></i> Profile</a>
+</nav>
+
+<div class="container">
+    <div class="header-content">
+        <h1>Community Forum Pro</h1>
+        <h2>Engage, Share, and Grow Together</h2>
+    </div>
+
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="user-profile">
+                <img src="profile.jpeg" alt="User Avatar" class="avatar">
+                <h3 class="username">Juhi Desai</h3>
+                <span class="user-level">Level 5 Contributor</span>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">142</div>
+                    <div class="stat-label">Posts</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">856</div>
+                    <div class="stat-label">Points</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Badges</div>
+                </div>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" class="nav-link active"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-trophy"></i> Leaderboard</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-award"></i> Badges</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-cog"></i> Settings</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-question-circle"></i> Help</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Start a Discussion</h3>
+                    <div class="card-actions">
+                        <button class="btn btn-outline"><i class="fas fa-paperclip"></i> Attach</button>
+                    </div>
+                </div>
+                <form id="postForm" class="post-form">
+                    <textarea id="postContent" rows="3" placeholder="What's on your mind?"></textarea>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <button type="button" class="btn btn-outline"><i class="fas fa-smile"></i> Emoji</button>
+                            <button type="button" class="btn btn-outline"><i class="fas fa-image"></i> Image</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post <i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Discussions</h3>
+                    <div class="card-actions">
+                        <button class="btn btn-outline"><i class="fas fa-filter"></i> Filter</button>
+                        <button class="btn btn-outline"><i class="fas fa-sort"></i> Sort</button>
+                    </div>
+                </div>
+                <div id="forum">
+                    <!-- Posts will be loaded here -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Top Contributors</h3>
+                    <button class="btn btn-outline">View All</button>
+                </div>
+                <table class="leaderboard">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>User</th>
+                            <th>Points</th>
+                            <th>Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="rank">1</td>
+                            <td class="user">
+                                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User" class="leaderboard-avatar">
+                                <span>Akshara</span>
+                            </td>
+                            <td>1,245</td>
+                            <td>
+                                <div>Level 8</div>
+                                <div class="progress-container">
+                                    <div class="progress-bar" style="width: 65%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="rank">2</td>
+                            <td class="user">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="leaderboard-avatar">
+                                <span>Moksh</span>
+                            </td>
+                            <td>1,120</td>
+                            <td>
+                                <div>Level 7</div>
+                                <div class="progress-container">
+                                    <div class="progress-bar" style="width: 85%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="rank">3</td>
+                            <td class="user">
+                                <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="User" class="leaderboard-avatar">
+                                <span>Shaurya</span>
+                            </td>
+                            <td>980</td>
+                            <td>
+                                <div>Level 7</div>
+                                <div class="progress-container">
+                                    <div class="progress-bar" style="width: 30%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Chatbot Toggle -->
+<div class="chatbot-toggle" id="chatbotToggle">
+    <i class="fas fa-robot"></i>
+</div>
+
+<!-- Chatbot Container -->
+<div class="chatbot-container" id="chatbotContainer">
+    <div class="chatbot-header">
+        <h3 class="chatbot-title">Forum Assistant</h3>
+        <button class="chatbot-close" id="chatbotClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chatbot-messages" id="chatbotMessages">
+        <div class="message bot-message">Hello! I'm your forum assistant. How can I help you today?</div>
+    </div>
+    <div class="chatbot-input">
+        <input type="text" id="chatbotInput" placeholder="Type your message...">
+        <button id="chatbotSend"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Community Forum Pro</h3>
+            <p>Your premier platform for engaging discussions and community building.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Leaderboard</a></li>
+                <li><a href="#">Badges</a></li>
+                <li><a href="#">Community</a></li>
+                <li><a href="#">Settings</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2025 Community Forum Pro. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // DOM Elements
+    const postForm = document.getElementById('postForm');
+    const postContent = document.getElementById('postContent');
+    const forum = document.getElementById('forum');
+    const darkModeToggle = document.getElementById('toggleDark');
+    const chatbotToggle = document.getElementById('chatbotToggle');
+    const chatbotContainer = document.getElementById('chatbotContainer');
+    const chatbotClose = document.getElementById('chatbotClose');
+    const chatbotMessages = document.getElementById('chatbotMessages');
+    const chatbotInput = document.getElementById('chatbotInput');
+    const chatbotSend = document.getElementById('chatbotSend');
+
+    // Sample posts data
+    const samplePosts = [
+        {
+            id: 1,
+            user: 'Akshara',
+            avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
+            content: 'Loved the aura here!!!',
+            time: '2 hours ago',
+            likes: 8,
+            replies: [
+                {
+                    user: 'Shaurya',
+                    avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
+                    content: 'The aura is at peak!!',
+                    time: '1 hour ago'
+                }
+            ]
+        },
+        {
+            id: 2,
+            user: 'Moksh',
+            avatar: 'https://randomuser.me/api/portraits/men/22.jpg',
+            content: 'Hey There!! How is the aura:)',
+            time: '5 hours ago',
+            likes: 5,
+            replies: []
+        }
+    ];
+
+    // Initialize the forum with sample posts
+    function initForum() {
+        samplePosts.forEach(post => {
+            addPostToForum(post);
+        });
+    }
+
+    // Add a post to the forum
+    function addPostToForum(post) {
+        const postElement = document.createElement('div');
+        postElement.className = 'post';
+        postElement.dataset.id = post.id;
+
+        // Format likes count
+        const likesText = post.likes === 1 ? '1 like' : `${post.likes} likes`;
+
+        // Format replies count
+        const repliesText = post.replies.length === 1 ? '1 reply' : `${post.replies.length} replies`;
+
+        postElement.innerHTML = `
+            <img src="${post.avatar}" alt="${post.user}" class="post-avatar">
+            <div class="post-content">
+                <div class="post-header">
+                    <span class="post-user">${post.user}</span>
+                    <span class="post-time">${post.time}</span>
+                </div>
+                <p class="post-text">${post.content}</p>
+                <div class="post-actions">
+                    <div class="post-action like-btn">
+                        <i class="fas fa-thumbs-up"></i> <span>${likesText}</span>
+                    </div>
+                    <div class="post-action reply-btn">
+                        <i class="fas fa-reply"></i> <span>${repliesText}</span>
+                    </div>
+                    <div class="post-action share-btn">
+                        <i class="fas fa-share-alt"></i> <span>Share</span>
+                    </div>
+                </div>
+                <div class="reply-form" style="display: none;">
+                    <textarea placeholder="Write your reply..." rows="2"></textarea>
+                    <button class="btn btn-primary submit-reply">Reply</button>
+                </div>
+                <div class="replies">
+                    ${post.replies.map(reply => `
+                        <div class="post">
+                            <img src="${reply.avatar}" alt="${reply.user}" class="post-avatar">
+                            <div class="post-content">
+                                <div class="post-header">
+                                    <span class="post-user">${reply.user}</span>
+                                    <span class="post-time">${reply.time}</span>
+                                </div>
+                                <p class="post-text">${reply.content}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        forum.prepend(postElement);
+
+        // Add event listeners to the new post
+        const likeBtn = postElement.querySelector('.like-btn');
+        const replyBtn = postElement.querySelector('.reply-btn');
+        const replyForm = postElement.querySelector('.reply-form');
+        const submitReply = postElement.querySelector('.submit-reply');
+        const replyTextarea = postElement.querySelector('.reply-form textarea');
+
+        likeBtn.addEventListener('click', () => {
+            likeBtn.classList.toggle('liked');
+            const icon = likeBtn.querySelector('i');
+            const span = likeBtn.querySelector('span');
+            
+            if (likeBtn.classList.contains('liked')) {
+                icon.className = 'fas fa-thumbs-up';
+                span.textContent = post.likes + 1 === 1 ? '1 like' : `${post.likes + 1} likes`;
+            } else {
+                icon.className = 'fas fa-thumbs-up';
+                span.textContent = post.likes === 1 ? '1 like' : `${post.likes} likes`;
+            }
+        });
+
+        replyBtn.addEventListener('click', () => {
+            replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+        });
+
+        submitReply.addEventListener('click', () => {
+            const replyContent = replyTextarea.value.trim();
+            if (replyContent) {
+                const newReply = {
+                    user: 'You',
+                    avatar: 'https://ui-avatars.com/api/?name=You&background=random',
+                    content: replyContent,
+                    time: 'Just now'
+                };
+
+                const repliesContainer = postElement.querySelector('.replies');
+                const replyElement = document.createElement('div');
+                replyElement.className = 'post';
+                replyElement.innerHTML = `
+                    <img src="${newReply.avatar}" alt="${newReply.user}" class="post-avatar">
+                    <div class="post-content">
+                        <div class="post-header">
+                            <span class="post-user">${newReply.user}</span>
+                            <span class="post-time">${newReply.time}</span>
+                        </div>
+                        <p class="post-text">${newReply.content}</p>
+                    </div>
+                `;
+
+                repliesContainer.appendChild(replyElement);
+                replyTextarea.value = '';
+                replyForm.style.display = 'none';
+
+                // Update reply count
+                const replyCount = postElement.querySelector('.reply-btn span');
+                const newCount = post.replies.length + 1;
+                replyCount.textContent = newCount === 1 ? '1 reply' : `${newCount} replies`;
+            }
+        });
+    }
+
+    // Handle new post submission
+    postForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const content = postContent.value.trim();
+        
+        if (content) {
+            const newPost = {
+                id: Date.now(),
+                user: 'You',
+                avatar: 'https://ui-avatars.com/api/?name=You&background=random',
+                content: content,
+                time: 'Just now',
+                likes: 0,
+                replies: []
+            };
+
+            addPostToForum(newPost);
+            postContent.value = '';
+        }
+    });
+
+    // Dark mode toggle
+    darkModeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const icon = darkModeToggle.querySelector('i');
+        
+        if (document.body.classList.contains('dark-mode')) {
+            icon.className = 'fas fa-sun';
+            darkModeToggle.querySelector('span').textContent = 'Light Mode';
+        } else {
+            icon.className = 'fas fa-moon';
+            darkModeToggle.querySelector('span').textContent = 'Dark Mode';
+        }
+        
+        // Save preference to localStorage
+        localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    });
+
+    // Check for saved dark mode preference
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        darkModeToggle.querySelector('i').className = 'fas fa-sun';
+        darkModeToggle.querySelector('span').textContent = 'Light Mode';
+    }
+
+    // Chatbot toggle
+    chatbotToggle.addEventListener('click', () => {
+        chatbotContainer.style.display = 'flex';
+    });
+
+    chatbotClose.addEventListener('click', () => {
+        chatbotContainer.style.display = 'none';
+    });
+
+    // Chatbot functionality
+    chatbotSend.addEventListener('click', sendMessage);
+    chatbotInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    function sendMessage() {
+        const message = chatbotInput.value.trim();
+        if (message) {
+            // Add user message
+            addMessage(message, 'user-message');
+            chatbotInput.value = '';
+
+            // Simulate bot response
+            setTimeout(() => {
+                const botResponse = getBotResponse(message);
+                addMessage(botResponse, 'bot-message');
+            }, 500);
+        }
+    }
+
+    function addMessage(text, type) {
+        const messageElement = document.createElement('div');
+        messageElement.className = `message ${type}`;
+        messageElement.textContent = text;
+        chatbotMessages.appendChild(messageElement);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+
+    function getBotResponse(message) {
+        const lowerMessage = message.toLowerCase();
+        
+        if (lowerMessage.includes('help') || lowerMessage.includes('support')) {
+            return "I can help you with forum navigation, posting guidelines, and answering common questions. What specifically do you need help with?";
+        } else if (lowerMessage.includes('post') || lowerMessage.includes('create')) {
+            return "To create a new post, type your content in the 'Start a Discussion' box and click 'Post'. Make sure your post follows our community guidelines!";
+        } else if (lowerMessage.includes('points') || lowerMessage.includes('score')) {
+            return "You earn points by creating posts, receiving likes, and getting replies. The more active you are, the higher your score! Check the leaderboard to see top contributors.";
+        } else if (lowerMessage.includes('badge') || lowerMessage.includes('achievement')) {
+            return "Badges are awarded for various achievements like helpful posts, frequent contributions, and community recognition. You can view your badges in your profile.";
+        } else {
+            return "I'm not sure I understand. Could you rephrase your question? I can help with forum navigation, posting, and community features.";
+        }
+    }
+
+    // Initialize the forum
+    initForum();
+</script>
+</body>
+</html>
